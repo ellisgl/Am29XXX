@@ -8,6 +8,7 @@ Other things I had it create:
   * Missing: Am29327, Am29325, Am29116, Am29332
 * Logisim JAR Library that has most the chips and shouldn't slow down the system, but no peeking!
   * Missing: 
+
 Not all chips are covered yet. Chips marked **[built]** have RTL, a testbench and a Python reference model, all passing. The rest have a folder and a datasheet so far. Each built chip also has a Markdown document with Mermaid diagrams (block diagram, pins, function tables), linked as [docs].
 
 ### Am29XX:
