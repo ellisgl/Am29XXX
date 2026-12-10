@@ -40,3 +40,4 @@ at the strobe itself.
 | `rtl/am2964_clk.v` | Top |
 | `rtl/am2964_clk_latch.v` | Register with flow-through path |
 | `rtl/am2964_clk_refresh_counter.v` | Synchronous refresh counter |
+| `logisim/am2964_clk.circ`, `tools/am2964_clk_logisim.py` | Logisim Evolution circuit (block level, one subcircuit per RTL submodule) and its generator; `make logisim` |

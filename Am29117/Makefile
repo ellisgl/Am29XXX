@@ -62,3 +62,11 @@ $(BUILD):
 
 clean:
 	rm -rf $(BUILD)
+
+# Logisim Evolution circuit: regenerates logisim/am29117.circ and runs it in Logisim
+# against the reference model. Needs LOGISIM_JAR (the Logisim Evolution 5.1
+# jar) and java; not part of 'all'. The decoder ROMs come from simulating
+# rtl/am29116_decoder.v, so it needs iverilog too.
+.PHONY: logisim
+logisim: | $(BUILD)
+	python3 tools/am29117_logisim.py

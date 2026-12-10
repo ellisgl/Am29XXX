@@ -62,3 +62,4 @@ opens (a glitch the chip itself can't avoid) — see the notes.
 | `rtl/am2960_clk.v` | Top |
 | `rtl/am2960_clk_latch.v` | Register with flow-through path |
 | `tb/tb_am2960_clk.v`, `tb/tb_am2960_clk_cascade.v` | Testbenches |
+| `logisim/am2960_clk.circ`, `tools/am2960_clk_logisim.py` | Logisim Evolution circuit (block level, one subcircuit per RTL submodule) and its generator; `make logisim` |

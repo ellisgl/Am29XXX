@@ -28,7 +28,7 @@ KIND_LIB = {k: '#Gates' for k in GATES + ('NOT Gate', 'Buffer', 'Controlled Buff
 KIND_LIB.update({'Multiplexer': '#Plexers', 'Decoder': '#Plexers', 'BitSelector': '#Plexers',
                  'Priority Encoder': '#Plexers',
                  'Adder': '#Arithmetic', 'Subtractor': '#Arithmetic', 'Multiplier': '#Arithmetic',
-                 'Comparator': '#Arithmetic', 'Shifter': '#Arithmetic', 'Negator': '#Arithmetic',
+                 'Comparator': '#Arithmetic', 'BitFinder': '#Arithmetic', 'Shifter': '#Arithmetic', 'Negator': '#Arithmetic',
                  'Register': '#Memory', 'Counter': '#Memory', 'D Flip-Flop': '#Memory',
                  'RAM': '#Memory', 'ROM': '#Memory',
                  'Pin': '#Wiring', 'Tunnel': '#Wiring', 'Splitter': '#Wiring', 'Constant': '#Wiring',
@@ -61,6 +61,8 @@ def port_names(kind, attrs):
         return ['in', 'dist', 'out']
     if kind == 'Negator':
         return ['in', 'out']
+    if kind == 'BitFinder':                    # type low1 / high1 / low0 / high0
+        return ['present', 'index', 'in']
     if kind == 'Register':
         return ['q', 'd', 'clk', 'clr', 'en']
     if kind == 'Counter':
@@ -237,18 +239,31 @@ class Circuit:
 
     def bits(self, net, width, parts):
         """Split net (width bits) into parts: list of (lo, hi) inclusive
-        ranges, LSB first. Returns the part nets."""
-        outs = []
-        bitmap = ['none'] * width
+        ranges. Returns the part nets. A splitter sends each bit to one
+        part, so overlapping ranges go to separate splitters."""
+        groups = []                                  # [(used bits, [index])]
         for i, (lo, hi) in enumerate(parts):
-            outs.append(self.tmp('s'))
-            for b in range(lo, hi + 1):
-                bitmap[b] = str(i)
-        attrs = [('fanout', len(parts)), ('incoming', width)] + \
-                [('bit%d' % b, v) for b, v in enumerate(bitmap)]
-        conn = {'whole': net}
-        conn.update({'part%d' % i: o for i, o in enumerate(outs)})
-        self.add('Splitter', attrs, **conn)
+            span = set(range(lo, hi + 1))
+            for used, idx in groups:
+                if not used & span:
+                    used |= span
+                    idx.append(i)
+                    break
+            else:
+                groups.append((span, [i]))
+        outs = [None] * len(parts)
+        for _, idx in groups:
+            bitmap = ['none'] * width
+            conn = {'whole': net}
+            for k, i in enumerate(idx):
+                outs[i] = self.tmp('s')
+                lo, hi = parts[i]
+                for b in range(lo, hi + 1):
+                    bitmap[b] = str(k)
+                conn['part%d' % k] = outs[i]
+            attrs = [('fanout', len(idx)), ('incoming', width)] + \
+                    [('bit%d' % b, v) for b, v in enumerate(bitmap)]
+            self.add('Splitter', attrs, **conn)
         return outs
 
     def bit(self, net, width, b):
@@ -404,9 +419,65 @@ class Circuit:
                     ext[side] = max(ext[side], L)
         return wires, tunnels, ext
 
+    def prune(self):
+        """Drop logic whose results go nowhere: output ports on nets nothing
+        else uses are disconnected, components left with no connected output
+        are removed, and splitters lose parts nothing uses; repeated until
+        nothing changes. (Generic helpers such as wide.py build whole words
+        of which a caller may use a few bits.) Inputs are never touched, so
+        a misspelt input net is still reported as a net with one connection."""
+        while True:
+            count = {}
+            for n, _ in self.inputs + self.outputs:
+                count[n] = count.get(n, 0) + 1
+            for c in self.comps:
+                for n in c.conn.values():
+                    count[n] = count.get(n, 0) + 1
+            changed = False
+            keep = []
+            for c in self.comps:
+                if c.kind == 'Splitter':
+                    if count.get(c.conn['whole'], 0) < 2:
+                        changed = True
+                        continue
+                    parts = sorted(int(p[4:]) for p in c.conn if p.startswith('part'))
+                    live = [i for i in parts if count[c.conn['part%d' % i]] > 1]
+                    if not live:
+                        changed = True
+                        continue
+                    if len(live) < len(parts):
+                        changed = True
+                        new = {o: i for i, o in enumerate(live)}
+                        a = dict(c.attrs)
+                        attrs = [('fanout', str(len(live))), ('incoming', a['incoming'])]
+                        for k, v in c.attrs:
+                            if k.startswith('bit'):
+                                attrs.append((k, str(new[int(v)]) if v != 'none' and int(v) in new
+                                              else 'none'))
+                        conn = {'whole': c.conn['whole']}
+                        conn.update({'part%d' % new[o]: c.conn['part%d' % o] for o in live})
+                        c.attrs, c.conn = tuple(attrs), conn
+                    keep.append(c)
+                    continue
+                _, ports = c.geometry()
+                outs = [nm for nm, pt in zip(c.names(), ports) if pt[2] == 'o' and nm in c.conn]
+                if outs:
+                    dead = [nm for nm in outs if count[c.conn[nm]] < 2]
+                    if len(dead) == len(outs):
+                        changed = True
+                        continue
+                    for nm in dead:
+                        del c.conn[nm]
+                        changed = True
+                keep.append(c)
+            self.comps = keep
+            if not changed:
+                return
+
     def layout(self):
         """Place pins and components in columns by logic depth, connect
         every port to a tunnel named after its net; return the XML body."""
+        self.prune()
         xml, wires, tunnels = [], [], []
 
         def tl(net):                       # tunnel length along its axis
@@ -519,9 +590,12 @@ def comp_xml(lib, kind, loc, attrs):
 
 
 class Project:
-    def __init__(self, main):
+    def __init__(self, main, sim_limit=None):
+        """sim_limit: Logisim's "iterations until oscillation" (default
+        1000), to raise for circuits deeper than that."""
         self.circuits = []
         self.main = main
+        self.sim_limit = sim_limit
 
     def circuit(self, name, title=None):
         c = Circuit(self, name, title)
@@ -537,6 +611,9 @@ class Project:
         for i, lib in enumerate(LIBS):
             out.append('  <lib desc="%s" name="%d"/>' % (lib, i))
         out.append('  <main name="%s"/>' % escape(self.main))
+        if self.sim_limit:
+            out += ['  <options>', '    <a name="simlimit" val="%d"/>' % self.sim_limit,
+                    '  </options>']
         # Subcircuits must be laid out (pin locations known) before parents
         # use their appearance, so lay out in reverse order of use.
         bodies = {}
@@ -670,7 +747,14 @@ Circuit.rename = _rename
 
 def _rom(self, addr, data, aw, dw, table, label=None):
     """A ROM (addr aw bits -> data dw bits) holding table[0 .. 2**aw-1]."""
-    words = ['%x' % v for v in table]
+    words = []                              # runs of 4 or more as N*value
+    k = 0
+    while k < len(table):
+        n = 1
+        while k + n < len(table) and table[k + n] == table[k]:
+            n += 1
+        words += ['%d*%x' % (n, table[k])] if n >= 4 else ['%x' % table[k]] * n
+        k += n
     rows = [' '.join(words[i:i + 8]) for i in range(0, len(words), 8)]
     contents = 'addr/data: %d %d\n%s\n' % (aw, dw, '\n'.join(rows))
     self.add('ROM', [('addrWidth', aw), ('dataWidth', dw), ('appearance', 'logisim_evolution'),
@@ -679,3 +763,13 @@ def _rom(self, addr, data, aw, dw, table, label=None):
 
 
 Circuit.rom = _rom
+
+
+def _buf(self, net, width=1):
+    """A buffer (one gate delay) from net; returns the new net."""
+    out = self.tmp('b')
+    self.add('Buffer', [('width', width)], out=out, **{'in': net})
+    return out
+
+
+Circuit.add_buf = _buf

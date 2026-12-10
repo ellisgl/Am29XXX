@@ -38,3 +38,4 @@ Storage element: Q = CLR ? 0 : (EN ? D : R); R takes Q on each rising edge.
 |---|---|
 | `rtl/am29c660_clk.v` | Top |
 | `rtl/am29c660_clk_latch.v` | Register with flow-through path |
+| `logisim/am29c660_clk.circ`, `tools/am29c660_clk_logisim.py` | Logisim Evolution circuit (block level, one subcircuit per RTL submodule) and its generator; `make logisim` |

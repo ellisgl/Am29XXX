@@ -809,8 +809,7 @@
       <a name="contents">addr/data: 5 9
 1 80 100 180 198 102 4 1e0
 e1 1c8 160 1e0 198 142 24 130
-1e0 1e0 1e0 1e0 1e0 1e0 1e0 1e0
-160 160 160 160 160 160 160 160
+8*1e0 8*160
 </a>
       <a name="label" val="DECODE"/>
     </comp>
