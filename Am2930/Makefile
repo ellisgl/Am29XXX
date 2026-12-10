@@ -61,3 +61,10 @@ $(BUILD):
 
 clean:
 	rm -rf $(BUILD)
+
+# Logisim Evolution circuit: regenerates logisim/am2930.circ and runs it in Logisim
+# against the reference model. Needs LOGISIM_JAR (the Logisim Evolution 5.1
+# jar) and java; not part of 'all'.
+.PHONY: logisim
+logisim: | $(BUILD)
+	python3 tools/am2930_logisim.py
