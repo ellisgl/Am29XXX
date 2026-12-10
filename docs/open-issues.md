@@ -1,0 +1,212 @@
+# Open issues
+
+Readings of unclear datasheet spots that we want to come back to. Each
+chip's `docs/datasheet-notes.md` has the full reasoning; this list is the
+short version. Add to it when a chip leaves a guess behind.
+
+## Am29323
+
+1. **ACC1 ACC0 = 10 (INVALID)** is decoded as PASS (ACC0 = accumulate,
+   ACC1 = shift). The real part's behaviour is unknown.
+2. **Rounding position**: RND adds 2^31 whatever FA is, the literal
+   reading of "a 1 is added to the most significant of the lower 32 bits".
+   With FA = 0 (upper word = product bits 62..31) that adds an LSB to the
+   upper word instead of rounding it. Maybe the chip rounds at 2^30 when
+   FA = 0.
+3. **OE and PP**: OE is described for the P port only. The replica lets OE
+   disable PP as well as P.
+4. **Hard error detector**: HDERR is combinational, and it compares P and PP
+   only while those ports are enabled (PRERR always). Nothing in the
+   datasheet says whether it is registered or how disabled ports are
+   treated.
+
+## Am29203
+
+1. **Table 5 Note 9 misprint**: the decimal-generate equation is printed
+   with a factor (G0' + G1'). That makes 3 + 3 carry and 5 + 5 not, so the
+   replica reads it as (G0' + G2'). Can a second printing confirm this?
+2. **BCD results for non-BCD operands**: Note 6 says "undefined". The
+   replica's digit correction (+6 on decimal carry, -6 on borrow) gives
+   some value; the chip's may differ.
+3. **I4..I0 = 10000 with I8..I5 other than 1 or 9**: Table 2 calls it a
+   special function, but Table 4 defines only codes 1 and 9. The replica runs
+   it as F = LOW (Table 2 row 8), as the Am2903 does.
+4. **SIO3 "0"** for BCD add and subtract is read as driven LOW.
+5. **Z while OEY is HIGH**: read as released in every function, including
+   the special functions that pass a bit between slices on Z.
+
+## Am29334
+
+1. **Both sides writing the same byte** is "undefined" on the chip. The
+   replica (and Am29334_CLK) let side B win.
+2. **Address/enable race**: the chip is "designed so that there is no race
+   condition between the write address and the write enable". The
+   latch-based replica needs the byte enables released before WEC switches
+   the address back to the read address. The exact internal mechanism is
+   not described.
+
+## Am29338
+
+1. **BSW (Table 3) with fewer than four bytes**: read as "swap first, then
+   queue the low n bytes" (stored byte i = input byte i XOR BSW). The
+   datasheet shows only the four-byte case.
+2. **POS and the flags**: the dequeue pointer is displaced by POS (Figure 2),
+   so the replica's flags on a POS ≠ 0 chip are relative to the displaced
+   pointer. Use the POS 0 chip's flags in a cascade.
+3. **CNT is 7 bits**, so 128 bytes reads as 0 (FULL is HIGH).
+4. **PDERR / PYERR gating**: PDERR is not gated by QEN or QCLK; PYERR checks
+   all four Y bytes and is not gated by OE.
+5. **"The RAM is flushed" on RESET**: read as the queue being emptied (the
+   RAM contents are kept, as Figure 7's "?" bytes suggest).
+6. **Overflow and underflow**: not defined. The replica just moves the
+   pointers.
+
+## Am29337
+
+1. **Most-significant-first cascading**: the datasheet says the comparison
+   can also start from the most significant slice, but a carry chain only
+   gives a full-word comparison from the least significant end. It is not
+   clear what that mode computes; the replica's slices just follow Table 1.
+2. **ENL / ENU polarity**: read as active HIGH (no overbar in the text, no
+   bubble in the block diagram).
+
+## Am29C660
+
+1. **Per-slice behaviour in the 64-bit configuration**: the datasheet gives
+   no per-slice tables. The replica puts the odd-parity inversion in the
+   upper slice, and has the upper slice always take its check bit input
+   from its Check Bit Input Latch (the lower slice's SC), in every mode
+   including the diagnostic ones. The 64-bit results don't depend on this;
+   only the lower slice's partial SC does.
+2. **Lower slice correction path**: read as the CB pins feeding the
+   bit-in-error decode directly (decode MUX in the block diagram), so
+   LE_IN must be LOW while the upper syndrome is on those pins.
+3. **DIAG MODE 11 with GENERATE LOW**: read as Pass-Thru / Initialize with
+   the Data Output Latch holding (Table 3 lists only "1 or ↓").
+4. **ERROR / MULT ERROR in Diagnostic Generate**: Table 3 shows "—"; read as
+   HIGH.
+5. **CODE ID 01 read from the Diagnostic Latch** in Internal Control: read as
+   00.
+6. **Initialize**: read as clearing the Data Input Latch (level), as on the
+   Am2960.
+
+## Am29331
+
+1. **Hold timing**: "enters the hold mode after the current cycle" is read
+   as: the outputs turn off while HOLD is HIGH, and an edge with HOLD HIGH
+   changes nothing, reset included ("works independently of the reset").
+2. **ERROR** is read as combinational, comparing every output group the chip
+   would drive with its pin, in master and slave mode alike. The datasheet
+   gives no timing or per-pin list.
+3. **Interrupt cycle**: the interrupted instruction's stack and counter
+   effects are read as taking place. Only its next address is diverted, to
+   the return address register.
+4. **DJNCC_M** (page 3-20) says "ELSE CONTINUE" without the decrement; read
+   as a typo for Table 1's C <- C-1.
+5. **Reset** is read as leaving the counter and R unchanged and loading 0
+   into AR and the return address register.
+6. **Stack overflow** is modelled as a TOS register plus 32 words, item k in
+   word k mod 32: what "the item at the bottom of the stack is overwritten"
+   implies, but the internal organisation isn't given.
+
+## Am29332
+
+1. **Unsigned divide quotient bit.** The manual gives the UDIVSTEP and
+   UDIVLAST quotient bit as built from M, S and C, but doesn't say which
+   cycle's M and S. Read as /(S xor M xor C), with the S and M held at the
+   start of the step: the sign of the (w+1)-bit partial remainder. This is
+   the only reading tried that reproduces the Appendix B example.
+2. **M/m polarity.** The pin description says HIGH selects MCin and MLINK,
+   but the MPDIV step notes read the other way round. The pin description
+   is used.
+3. **Nibble carries.** Appendix A's examples don't cover a digit sum of
+   exactly 9 with a carry from the nibble below. Read as a decimal carry
+   when there is no binary carry in. Carries and borrows are formed over all
+   32 bits, including above the selected width (the manual calls those
+   undefined).
+4. **EXTBIT-STAT** reads the status with the computed bits 13-15. Z and L
+   are read as updated as for EXTBIT.
+5. **MSERR** is read as combinational, comparing every driven group. The
+   data book gives no per-pin list or timing.
+6. **Power-up state** isn't given, and the chip has no reset pin. The test
+   starts with Q and status at zero.
+
+## Am29325
+
+1. **Flag register enable.** The data book says the flags are stored on the
+   rising CLK edge, without naming an enable. Read as loading together with
+   register F (ENF), so the flags always describe F.
+2. **NAN polarity.** Figure 7 and the examples make bit 22 HIGH signalling.
+   That is the reverse of the final IEEE 754, which this chip predates.
+   Example 2 calls 7FC22222 "quiet" although its bit 22 is HIGH. The
+   result there doesn't depend on it.
+3. **FP-TO-INT of a NAN** (Table 4 note 2) is read as the input NAN made
+   quiet, with INVALID and NAN set.
+4. **Transparent registers with I4 or I3 HIGH** are forbidden by the data
+   book. The RTL reads the R bus while R is transparent, and register F's
+   stored value for I3.
+5. **I/O-mode details.** The data book doesn't say:
+   - whether the falling-edge holding registers obey ENR/ENS (read as: no);
+   - which pins carry the LSB half in 16-bit mode (read as R0-R15/S0-S15);
+   - which pins carry S in single-bus mode (read as S0-S31).
+
+   The test wires the halves and buses in parallel, as the data book
+   requires, so these choices aren't observable there.
+6. **Underflow** is judged after rounding to 24 bits with an unbounded
+   exponent (Appendix A, "after rounding").
+7. **Projective infinities:** inf + finite is read as the infinity with its
+   own sign.
+8. **Table D3** (conversion flags) is garbled in the scan. The text of the
+   conversion section is used instead.
+
+## Am29327
+
+The Am29C327 sheet is "Advance Information" and leaves much unsaid. Each
+reading below is in the model and the RTL; see
+`Am29327/docs/datasheet-notes.md`.
+
+1. **Reciprocal seed.** No algorithm or accuracy is given, only the
+   Newton-Raphson iteration counts (5 SP, 6 DP). Read as 0.75 x 2^-e,
+   which those counts make converge.
+2. **NAN results.** The invalid-result NAN and NAN propagation are not
+   given. Read as the default quiet NAN (7FC00000 / 7FF8000000000000) and
+   the first NAN of P, Q, T made quiet. Signalling NANs are read with the
+   fraction MSB LOW (the Am29325 used the opposite).
+3. **Shifts.** Neither the shift direction encoding in Q nor the half the
+   funnel shift returns is given. Read as: Q positive shifts left,
+   negative right, clamped to the width.
+4. **Integer multiply MSBs.** Whether the upper half is rounded (by RM) or
+   truncated, and when V is set, is not given. Read as rounded, V when the
+   result doesn't fit the signed/unsigned width.
+5. **Multiply-accumulate rounding.** Read as fused (one rounding), from
+   Figures 2-3.
+6. **Pipelined MAC.** Figure 2 adds T after the pipeline register. Read as
+   T selected in the next cycle with the MAC's own TSEL. The structural
+   hazard of a non-MAC right after a MAC is modelled, not avoided.
+7. **Storage controls when pipelined.** ENF, ENRF, RFSEL and FSEL are read
+   as acting when the result emerges; S/DF as travelling with the
+   instruction.
+8. **SLAVE polarity.** The pin description says LOW is slave mode; the
+   Master/Slave section says LOW selects the master. The pin description is
+   used.
+9. **MSERR.** The comparison timing and which outputs are compared when
+   disabled are not given. Read as combinational, for each group whose
+   OEF/OES is LOW.
+10. **IBM masks.** "Certain operations" for M8 and M9 is not defined. M8 is
+    read as applying to exact-zero sums; M9 to every IBM result. IBM
+    overflow without saturation is read as wrapping the exponent.
+11. **Operand placement.** Where a single-precision operand sits in the
+    64-bit registers, and where a single-precision result goes in F, is not
+    given. Read as the MSW, and both halves of F.
+12. **Temporary registers.** One R-temp/S-temp pair is clocked on either
+    edge depending on the input mode. Built as two pairs, so changing the
+    input mode between the two halves of a load is not faithful.
+13. **Trap wrap range.** If the wrapped exponent still doesn't fit (mixed
+    precisions), the field is masked.
+14. **Undefined opcodes and RM 11x** are read as a zero result with no
+    flags, and rounding toward zero.
+15. **Round to integral** of a double operand into a single result is read
+    as rounding twice (to an integer, then to the precision).
+16. **Max/min flags.** W is read as "T's side chosen"; the rounding flags
+    of a precision change are not reported (Table 6 has no column for
+    them).
