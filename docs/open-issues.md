@@ -210,3 +210,88 @@ reading below is in the model and the RTL; see
 16. **Max/min flags.** W is read as "T's side chosen"; the rounding flags
     of a precision change are not reported (Table 6 has no column for
     them).
+
+## Am29114
+
+The 1986 sheet is advance information without logic diagrams; see
+`Am29114/docs/datasheet-notes.md`.
+
+1. **Level mode** loads the interrupt register from the lines each clock
+   (no hold), so an acknowledged level request reappears in IR next cycle
+   (it is then blocked by its in-service bit).
+2. **RESET and the latches**: cleared while RESET is HIGH, not on a clock
+   edge; a line held LOW wins. **MCLR** does not clear the latches.
+3. **Empty in-service register**: a hidden flag next to S lets any request
+   pass when nothing is in service. The sheet's 3-bit S cannot say this.
+4. **Same-cycle order**: CCIR, then BSIR/BCIR/LDIR, then the acknowledge
+   on IR. CHSR, then the acknowledge, then BSSR/BCSR/LDSR on IS. Only the
+   instruction-vs-acknowledge order is given (notes 5, 6).
+5. **CASOUT1** uses the live CASIN1 and in-service register, even in
+   post-delay mode.
+
+## Am29516 / Am29517
+
+1. **Rounding with FA LOW.** RND "adds a binary one to the most significant
+   bit of the LSP". With FA LOW, that bit is the replicated sign. The replica
+   rounds the MSP, adding at product bit 14. The chip may add at bit 15 of
+   the unshifted product instead (the same question as the Am29323's item 2).
+2. **FT** is read as a bypass mux: the product registers still load on their
+   clocks while FT is HIGH.
+
+## Am29501
+
+1. **R/S operand tables vs the prose.** The replica follows Tables 10/11 and
+   the pin description (SEIN and zero on R; MI and MIO on S). The detailed
+   description swaps them.
+2. **Borrow sense of COUT, P and G** in the subtractions. COUT is a borrow
+   out, so slices cascade; P and G are a borrow propagate/generate.
+   Table 9 does not say.
+3. **MIO loop**: with MIO outputting the ALU and S reading MIO, the S operand
+   reads the MIO pins.
+
+## Am29540
+
+1. **Address rules read from flow graphs.** The data book gives the
+   sequences only as 16-point flow graphs. The replica's rules fit every
+   graph and compute correct FFTs in all modes, but the real chip's order of
+   butterflies within a column (top to bottom here) is not otherwise stated.
+2. **Shading address (AS 11)** is not described. The replica gives data
+   address 1 left-justified.
+3. **RVI coefficients.** AS 8 gives the radix-2 twiddle, twice the angle the
+   RVI graph uses; how the RVI coefficient ROM is addressed is not stated.
+   The RVI butterfly equations were not reproduced numerically.
+4. **Offsets per AS group (Figure 2B).** RESET/LOAD loads only the RVI or
+   only the complex offset, by AS3-AS2. Whether the other one is kept or
+   cleared is not stated; the replica keeps it.
+5. **ODD/EVEN phase**: HIGH on the last column and alternating back from it.
+
+## Am29520 / Am29521
+
+1. **Output select coding** (S1 S0 = 00 B2, 01 B1, 10 A2, 11 A1) is read from
+   the Figure 3 timing diagram; the data book has no table.
+
+## Am2968
+
+1. **Refresh counter chaining in scrubbing mode.** The replica steps the row
+   counter each cycle, the column counter when the row counter wraps, and the
+   bank counter when both wrap; the data book does not give the order.
+
+## Am2906 / Am2907 (and the Am2916A / Am2917A, which share their parity)
+
+1. **Parity polarity.** The parity output tables print ODD = I0 ⊕ I1 ⊕ I2 ⊕ I3,
+   but the function table gives ODD HIGH for both all-LOW and all-HIGH data
+   and calls the part an odd parity generator. The replica's ODD is HIGH for
+   an even number of 1s (XNOR).
+2. **Am2906 parity source with BE LOW.** The function table says "parity of
+   D flip-flops"; the parity table and description say the selected A or B
+   inputs. The replica uses the selected inputs.
+
+## Am2950 / Am2951 / Am2952 / Am2953
+
+1. **Flag clear against a simultaneous set.** The flag table clears on a
+   CLR rising edge with CP don't-care, and sets only with "no LOW-to-HIGH
+   transition" on CLR. The replica lets a clear win over a set in the same
+   step.
+2. **Am2952/Am2953 flags.** Their general description repeats the Am2950's
+   text about flag flip-flops and edge-sensitive clears, but their pins and
+   24-pin package have none. The replica has no flags.

@@ -11,6 +11,7 @@ Page numbers are PDF page numbers in the source book.
 | BIP85 | `1985_AMD_Bipolar_Microprocessor_Logic_and_Interface.pdf` (1230 pp) | bitsavers `components/amd/_dataBooks/` |
 | H85 | `1985_AM29300_Family_Handbook.pdf` (129 pp) | bitsavers `components/amd/bitslice/` |
 | B88 | `1988_AMD_32-Bit_Microprogrammable_Products_Am29C300_29300_Data_Book.pdf` (691 pp) | bitsavers `components/amd/bitslice/` |
+| BIP83 | `1983_AMD_Bipolar_Microprocessor_Logic_and_Interface.pdf` (1226 pp) | bitsavers `components/amd/_dataBooks/` |
 | DM90 | `1990_AMD_Dynamic_Memory_Design_Handbook_and_Data_Book.pdf` (579 pp) | bitsavers `components/amd/_dataBooks/` |
 | F79 | `1979_AMD_2900family.pdf` (524 pp, scan only, no text layer) | bitsavers `components/amd/bitslice/` |
 
@@ -50,6 +51,32 @@ layer, so it was not kept.
 | Am29337 | `Am29337_1988-databook.pdf` | B88 231–241 |
 | Am29338 | `Am29338_1988-databook.pdf` | B88 242–265 |
 | Am29C660 | `Am29C660_1990-databook.pdf` (CMOS cascadable 32-bit EDC; replaces the Am29360, see below) | DM90 398–430 |
+| Am2904 | `Am2904_1985-databook.pdf` | BIP85 277–293 |
+| Am2905 | `Am2905_1985-databook.pdf` | BIP85 294–301 |
+| Am2906 | `Am2906_1985-databook.pdf` | BIP85 302–309 |
+| Am2907 | `Am2907-2908_1985-databook.pdf` | BIP85 310–321 |
+| Am2914 | `Am2914_1985-databook.pdf` | BIP85 351–359 |
+| Am2914 | `Am2914_1983-databook-and-appnotes.pdf` (detailed logic description, application notes) | BIP83 311–342 |
+| Am2915 | `Am2915A_1985-databook.pdf` | BIP85 360–366 |
+| Am2916 | `Am2916A_1985-databook.pdf` | BIP85 367–374 |
+| Am2917 | `Am2917A_1985-databook.pdf` | BIP85 375–382 |
+| Am2918 | `Am2918_1985-databook.pdf` | BIP85 383–394 |
+| Am2920 | `Am2920_1985-databook.pdf` | BIP85 420–425 |
+| Am2921 | `Am2921_1985-databook.pdf` | BIP85 426–431 |
+| Am2922 | `Am2922_1985-databook.pdf` | BIP85 432–438 |
+| Am2950, Am2951 | `Am2950-2951_1985-databook.pdf` (shared sheet) | BIP85 538–547 |
+| Am2952, Am2953 | `Am2952-2953_1985-databook.pdf` (shared sheet) | BIP85 548–554 |
+| Am2954, Am2955 | `Am2954-2955_1985-databook.pdf` (shared sheet) | BIP85 555–559 |
+| Am2956, Am2957 | `Am2956-2957_1985-databook.pdf` (shared sheet) | BIP85 560–564 |
+| Am2958 | `Am2958-2959_1983-databook.pdf` | BIP83 508–511 |
+| Am2968 | `Am2968_1985-databook.pdf` | BIP85 179–195 (bitsavers `_dataSheets/1986_2968A.pdf` is a scan of the 2968A) |
+| Am29114 | `Am29114_datasheet.pdf` (10-page scan, no text layer); `Am29114_1985-advance-info.pdf` | datasheet4u.com `pdf/502739/AM29114.pdf`; BIP85 619 |
+| Am29501 | `Am29501_1985-databook.pdf` | BIP85 676–687 |
+| Am29516, Am29517 | `Am29516-29517_1985-databook.pdf` (shared sheet) | BIP85 711–726 |
+| Am29520, Am29521 | `Am29520-29521_1985-databook.pdf` (shared sheet) | BIP85 727–736 |
+| Am29540 | `Am29540_1985-databook.pdf` | BIP85 742–769 |
+| Am29705 | `Am29705_1983-databook.pdf` | BIP83 574–585 |
+| Am29818 | `Am29818_1985-databook.pdf` | BIP85 784–793 |
 
 ## Still missing
 
