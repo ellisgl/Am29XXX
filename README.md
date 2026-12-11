@@ -7,7 +7,7 @@ Other things I had it create:
 * Logisim Evolution circuits of every built chip, so you can get an inside view of the workings.
   * Gate level for the simpler chips (Am2901, Am2902, Am2909, Am2910, Am2911, Am2964, Am29337); block level for the rest, one subcircuit per RTL submodule.
 * Logisim JAR Library that has most the chips and shouldn't slow down the system, but no peeking!
-  * Missing: 
+  * All built chips, `_CLK` variants included: one component per chip, a Java port of its RTL. In Logisim: Project → Load Library → JAR Library → `logisim-lib/am29xxx.jar`. Build it with `make` in `logisim-lib/` (needs `LOGISIM_JAR`); `make test` runs every chip's Logisim test vectors on its component.
 
 Not all chips are covered yet. Chips marked **[built]** have RTL, a testbench and a Python reference model, all passing. The rest have a folder and a datasheet so far. Each built chip also has a Markdown document with Mermaid diagrams (block diagram, pins, function tables), linked as [docs].
 

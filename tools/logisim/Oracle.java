@@ -1,5 +1,6 @@
 // Geometry oracle for the Logisim Evolution circuit generator (circ.py).
 // Reads queries from stdin, one per line:  LIB<TAB>NAME<TAB>attr=val<TAB>attr=val...
+// (LIB is a built-in library such as #Gates, or a jar library jar#PATH#CLASS)
 // and prints one line per query: the component's bounds and its ports
 // (connection points relative to the component's location, direction, width):
 //   x y w h | px,py,io,width | px,py,io,width ...     (io: i, o or b)
@@ -30,6 +31,13 @@ public class Oracle {
       if (line.isBlank()) continue;
       String[] f = line.split("\t");
       try {
+        if (!libs.containsKey(f[0]) && f[0].startsWith("jar#")) {
+          String[] j = f[0].split("#");
+          var loader = new java.net.URLClassLoader(
+              new java.net.URL[] {new java.io.File(j[1]).toURI().toURL()},
+              Oracle.class.getClassLoader());
+          libs.put(f[0], (Library) loader.loadClass(j[2]).getDeclaredConstructor().newInstance());
+        }
         AddTool tool = (AddTool) libs.get(f[0]).getTool(f[1]);
         var factory = tool.getFactory();
         var attrs = factory.createAttributeSet();

@@ -35,7 +35,23 @@ KIND_LIB.update({'Multiplexer': '#Plexers', 'Decoder': '#Plexers', 'BitSelector'
                  'Bit Extender': '#Wiring'})
 
 
+LIB_PORTS = {}                                  # kinds from jar libraries: port names
+
+
+def register_library(desc, kinds):
+    """Make components of a jar library usable: desc is Logisim's library
+    descriptor (jar#PATH#CLASS), kinds maps component name -> port names in
+    the component's port order."""
+    if desc not in LIBS:
+        LIBS.append(desc)
+    for k, ports in kinds.items():
+        KIND_LIB[k] = desc
+        LIB_PORTS[k] = list(ports)
+
+
 def port_names(kind, attrs):
+    if kind in LIB_PORTS:
+        return LIB_PORTS[kind]
     a = dict(attrs)
     if kind in GATES:
         return ['out'] + ['in%d' % i for i in range(1, int(a.get('inputs', 2)) + 1)]
