@@ -40,3 +40,12 @@ found no projects that use the real chips (no schematics, microcode or
 emulators). The one hit, hevangel/ai_hw_engineer (design/amd_am29xxx), is
 another set of models written from the same data books, so it can't settle
 anything itself; its Am29C327 notes pointed to the Am29027 above.
+
+## Die shots (checked 2026-12-15)
+
+Looked for die photos of the parts with open issues:
+* siliconpr0n.org (map index via the Wayback Machine; the live site blocks scripts): AMD Am2903ADC, Am2903DC, Am2910ADC, Am2960DC-B and Am2964BPC only. Nothing in its IDT, Cypress, TMC, Rochester, Signetics, MMI or Soviet folders for these parts.
+* CPU Graveyard (https://happytrees.org/dieshots/, all 1525 pages listed): AMD Am29116A and **AMD Am29203** (https://happytrees.org/dieshots/AMD_-_Am29203, Pauli Rautakorpi, CC BY 3.0). The Am29203 image is a 2709 x 2160 overview of the top metal: the blocks are visible, but not the transistors or wiring, so it can't settle #5-#9.
+* Zeptobars, chipdb.org: Soviet 1804-series copies of the Am2901/Am2903 only.
+
+None of the open questions can be answered from a die photo found so far. That would need high-magnification, stitched (ideally delayered) images of the specific part.
