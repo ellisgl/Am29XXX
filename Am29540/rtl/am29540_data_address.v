@@ -13,7 +13,6 @@ module am29540_data_address (
     input  wire [15:0] B,
     input  wire [15:0] OFFC,
     output wire [15:0] ADDR,
-    output wire [15:0] A0,          // in-place address 0, without offset
     output wire [15:0] G,
     output wire [15:0] J,
     output wire [4:0]  KS
@@ -28,6 +27,5 @@ module am29540_data_address (
     wire [15:0] q    = {14'd0, AS[1:0]};
     wire [15:0] inpl = (base + (q << KS)) & mask;
     wire [15:0] alt  = (B + (q << (LG - r))) & mask;
-    assign A0   = base & mask;
     assign ADDR = (AS[2] ? alt : inpl) | (OFFC & ~mask);
 endmodule

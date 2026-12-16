@@ -67,7 +67,7 @@ public class Am29540 extends Chip {
       if (as < 4) a = (gg * bigR * sp + j + as * sp) & (n - 1);
       else if (as < 8) a = (b + (as - 4) * n / bigR) & (n - 1);
       else if (as < 11) a = ((as - 7) * c << sh) & 0xFFFF;
-      else if (as == 11) a = ((gg * bigR * sp + j) & (n - 1)) << sh & 0xFFFF;
+      else if (as == 11) a = (0x8000 - (c << sh)) & 0xFFFF;
       else {
         int rl = tl + 2;
         long rv = ((b >> p) << (p + 2)) | ((b & ((1L << p) - 1)) << 1);

@@ -64,7 +64,11 @@ multiway inputs are one 16-bit port `M`, with set Mk in `M[4k+3:4k]`. CIN is
 5. **Reset.** It overrides FC and the instruction, and Y is 0. At the edge,
    AR and the interrupt return address register take 0, SP clears and
    comparison is disabled. The counter and R keep their values. EQUAL is LOW
-   and no interrupt is accepted while RST is LOW.
+   and no interrupt is accepted while RST is LOW. The 1988 Am29300
+   Demonstration System Application Note forces CIN HIGH during reset "so
+   that the first microcode instruction executed after reset will be at
+   address zero rather than one"; that would need AR to take Y + CIN at a
+   reset edge, which the data book's description doesn't give.
 6. **Interrupts.** An interrupt is accepted when INTR and INTEN are HIGH,
    RST is HIGH and HOLD is LOW.
    - INTA goes LOW and the Y driver turns off. The interrupt mux passes the
@@ -73,7 +77,11 @@ multiway inputs are one 16-bit port `M`, with set Mk in `M[4k+3:4k]`. CIN is
    - The address mux output goes to the interrupt return address register,
      which is loaded every cycle.
    - The interrupted instruction's other effects (stack, counter) take place
-     as usual.
+     as usual. The 1988
+     Am29300 Demonstration System Application Note confirms it: a trap must
+     drive FC and CIN to make the sequencer "ignore the instruction being
+     trapped and ... perform a continue instruction instead, which changes
+     no state in the sequencer".
    - In the next cycle the return address is pushed. An instruction that
      uses the stack in that cycle is undefined, so the tests avoid it.
 7. **Hold.** While HOLD is HIGH, Y, INTA, A-FULL, EQUAL and D are off, and

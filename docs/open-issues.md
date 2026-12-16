@@ -108,11 +108,24 @@ short version. Add to it when a chip leaves a guess behind.
    gives no timing or per-pin list.
 3. **Interrupt cycle**: the interrupted instruction's stack and counter
    effects are read as taking place. Only its next address is diverted, to
-   the return address register.
+   the return address register. **Resolved:** the 1988 Am29300
+   Demonstration System Application Note (section 5, Trap Logic) drives FC
+   and CIN on a trap because INTR alone does not stop the instruction:
+   "This causes the sequencer to ignore the instruction being trapped and to
+   perform a continue instruction instead, which changes no state in the
+   sequencer. The CIN* signal's being high causes the trapped instruction
+   address to not be incremented. Therefore, the trapped instruction's
+   address will be loaded into the sequencer interrupt return address
+   register." The data book's trap text says the same. (GitHub #28)
 4. **DJNCC_M** (page 3-20) says "ELSE CONTINUE" without the decrement; read
    as a typo for Table 1's C <- C-1.
 5. **Reset** is read as leaving the counter and R unchanged and loading 0
-   into AR and the return address register.
+   into AR and the return address register. The same application note
+   forces CIN HIGH during reset "so that the first microcode instruction
+   executed after reset will be at address zero rather than one", which
+   would only matter if AR took Y + CIN at a reset edge. The data book says
+   the reset selects address 0 at the address multiplexer and AR loads from
+   it, so the replica is unchanged; the note is recorded under GitHub #30.
 6. **Stack overflow** is modelled as a TOS register plus 32 words, item k in
    word k mod 32: what "the item at the bottom of the stack is overwritten"
    implies, but the internal organisation isn't given.
@@ -143,7 +156,11 @@ short version. Add to it when a chip leaves a guess behind.
 
 1. **Flag register enable.** The data book says the flags are stored on the
    rising CLK edge, without naming an enable. Read as loading together with
-   register F (ENF), so the flags always describe F.
+   register F (ENF), so the flags always describe F. The 1988 Am29300
+   Demonstration System Application Note agrees that the flags follow F:
+   "If the FPP "F" register is made transparent, the status flag register is
+   also transparent. If the F register is clocked, so is the status
+   register." It does not say whether ENF gates them. (GitHub #38)
 2. **NAN polarity.** Figure 7 and the examples make bit 22 HIGH signalling.
    That is the reverse of the final IEEE 754, which this chip predates.
    Example 2 calls 7FC22222 "quiet" although its bit 22 is HIGH. The
@@ -254,10 +271,20 @@ The 1986 sheet is advance information without logic diagrams; see
 
 1. **R/S operand tables vs the prose.** The replica follows Tables 10/11 and
    the pin description (SEIN and zero on R; MI and MIO on S). The detailed
-   description swaps them.
+   description swaps them. **Resolved:** the 1986 Am29500 Family
+   Handbook's FFT microcode defines R.MOVE with the R field variable and S
+   unused, and its MAKE.ONE step is "MOVE.CC,ZERO,A1 ; 0 +CRY= 1", so ZERO
+   is an R source. Its operand list gives code 6 as SIGN.EXT and MSP and
+   code 7 as ZERO and LSP, and MSP is only ever used as the S operand
+   ("R.ADD A1,MSP"). Its ALU codes (ADD, SUBS, MOVE, SUBR; CC, NC, FC; XOR,
+   AND, INV, OR) are also the replica's. (GitHub #69)
 2. **Borrow sense of COUT, P and G** in the subtractions. COUT is a borrow
    out, so slices cascade; P and G are a borrow propagate/generate.
-   Table 9 does not say.
+   Table 9 does not say. The handbook's FFT board (Figure 4-1.4) joins four
+   Am29501s through an Am2902 and, in single precision, forces the
+   imaginary ALU's Cn+y LOW, then runs subtracts on that ALU. That only works
+   if a LOW CIN is "no borrow" and P/G match COUT, as the replica reads it,
+   but it is not a statement. (GitHub #70)
 3. **MIO loop**: with MIO outputting the ALU and S reading MIO, the S operand
    reads the MIO pins.
 
@@ -268,7 +295,14 @@ The 1986 sheet is advance information without logic diagrams; see
    graph and compute correct FFTs in all modes, but the real chip's order of
    butterflies within a column (top to bottom here) is not otherwise stated.
 2. **Shading address (AS 11)** is not described. The replica gives data
-   address 1 left-justified.
+   address 1 left-justified. **Resolved (replica changed):** the 1986
+   Am29500 Family Handbook's FFT microcode equates AS 11 as "INVERTED
+   CONSTANT ADDRESS 1 FOR SHADING" (AS 8 is "CONSTANT ADDRESS 1 FOR RADIX
+   2/4 OR SHADING"), and its "One-chip FFT sequencer" article says "(N/2)+1
+   points are sufficient. The sequencer addresses such half tables by
+   generating both x and N-x." AS 11 now gives 8000h minus the AS 8
+   address, N/2 - k for butterfly k of a DIF first column: the half-table
+   entry for point k + N/2. (GitHub #73)
 3. **RVI coefficients.** AS 8 gives the radix-2 twiddle, twice the angle the
    RVI graph uses; how the RVI coefficient ROM is addressed is not stated.
    The RVI butterfly equations were not reproduced numerically.
@@ -289,7 +323,9 @@ The 1986 sheet is advance information without logic diagrams; see
 
 1. **Refresh counter chaining in scrubbing mode.** The replica steps the row
    counter each cycle, the column counter when the row counter wraps, and the
-   bank counter when both wrap; the data book does not give the order.
+   bank counter when both wrap; the data book does not give the order. The
+   1986 Am2968A sheet (Rev. C) is no help: its block diagram clocks all
+   three counters from RASI with no carry drawn between them.
 
 ## Am2906 / Am2907 (and the Am2916A / Am2917A, which share their parity)
 

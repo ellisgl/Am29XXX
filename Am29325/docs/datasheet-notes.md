@@ -89,7 +89,10 @@ I4..I0, `IEEE` is IEEE/DEC, `RND` is {RND1, RND0}, `PROJ` is PROJ/AFF,
     I4 LOW then). I3 HIGH selects register F's stored value (I3 must be LOW
     while FT1 is HIGH).
   - The flag register loads with register F (ENF) and is transparent with
-    it (FT1).
+    it (FT1). The 1988 Am29300 Demonstration System Application Note: "If
+    the FPP "F" register is made transparent, the status flag register is
+    also transparent. If the F register is clocked, so is the status
+    register." It does not mention ENF.
 - **Power-up.** The registers aren't initialized by the chip; the test
   starts them at zero.
 

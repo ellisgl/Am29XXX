@@ -51,8 +51,19 @@ and the RVI graph's addresses.
   output during RESET/LOAD ("does not automatically become high
   impedance"), and that is what is loaded.
 - **Shading (AS 11)** is listed as "Const Address 1, Shading" with no further
-  description. The replica gives data address 1 left-justified, a window
-  coefficient for the point being read. This is a guess.
+  description in the 1985 data book. The 1986 Am29500 Family Handbook fills
+  this in. Its FFT microcode equates AS 8 as "CONSTANT ADDRESS 1 FOR RADIX
+  2/4 OR SHADING" and AS 11 as "INVERTED CONSTANT ADDRESS 1 FOR SHADING".
+  Its article "One-chip FFT sequencer" says weighting functions are
+  symmetrical, so "(N/2)+1 points are sufficient. The sequencer addresses
+  such half tables by generating both x and N-x". The weighting pass is run
+  as a radix-2 DIF first column, where butterfly k reads points k and
+  k + N/2 and AS 8 gives k. The replica therefore gives 8000h minus the AS 8
+  address for AS 11: N/2 - k, the half-table entry for point k + N/2.
+  Between them the two cover entries 0 to N/2, the N/2 + 1 points the
+  handbook names. The selftest checks this for 16 points. The exact
+  arithmetic behind "inverted" isn't printed; a one's complement would
+  give N/2 - 1 - k and miss entry N/2.
 - **RVI.** The single RVI flow graph (16 points, DIF, PSD LOW) shows N/4
   four-address butterflies per column, on pairs of rows A, A+1 and
   A+2^(P+1), A+2^(P+1)+1. There are log2(N)-1 columns, so a 2N-point RVI
@@ -76,5 +87,5 @@ flip-flops.
 
 - `make`: lint, the selftest, then 50000 random lines (counter instructions,
   AS, lengths, types and offsets) against the model: 0 mismatches.
-- `make synth` (ECP5): 1311 LUT4, 51 CCU2C, 48 flip-flops and 7 latch bits.
+- `make synth` (ECP5): 1424 LUT4, 59 CCU2C, 48 flip-flops and 7 latch bits.
 - `make logisim`: 3000 lines (12000 vector rows), 0 failures.

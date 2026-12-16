@@ -10,7 +10,11 @@ detailed block diagram (Figure 1) is too rough a scan to read.
   extension R-operand"; "SEOUT is the most significant bit of the
   S-operand"). The detailed description says the opposite ("Operand R can
   be ... MI or MIO; Operand S can be ... zero or SEIN"). The replica follows
-  the tables and pins, two sources out of three.
+  the tables and pins, two sources out of three. The 1986 Am29500 Family
+  Handbook's FFT microcode confirms it: R.MOVE leaves S unused, and its
+  MAKE.ONE step is "MOVE.CC,ZERO,A1 ; 0 +CRY= 1" (ZERO as the R operand);
+  code 6 is both SIGN.EXT and MSP, code 7 both ZERO and LSP, and MSP is
+  only used as S. Its ALU, carry-mode and logic codes match the replica.
 - **Glyphs.** In the scan, "01 (010)" is DI (the DIO port) and "Aa"/"Ba"
   are A3/B3. The B2 and B3 tables are headed I16-I15 and I18-I17.
 - **True borrow.** "The Am29501 uses the input carry as a true borrow
@@ -20,7 +24,10 @@ detailed block diagram (Figure 1) is too rough a scan to read.
   replica does this. For an Am2902A, P and G are given in the same sense:
   a block generates a borrow, or passes the incoming borrow on. Table 9
   says only "Carry, P, G". This reading is listed in
-  [../../docs/open-issues.md](../../docs/open-issues.md).
+  [../../docs/open-issues.md](../../docs/open-issues.md). The handbook's FFT board
+  cascades four Am29501s through an Am2902 and forces the imaginary ALU's
+  Cn+y LOW in single precision while running subtracts on it, which fits
+  this reading.
 - **Carry modes.** Carry inhibit gives COUT LOW with P and G inactive;
   forced carry gives COUT HIGH with G active and P normal. Logic operations
   leave the carries inactive. The replica's OVR is 0 for logic operations,

@@ -15,7 +15,7 @@ registers; all sixteen "counters" are functions of them:
   AS 0-3  in-place data   (B/s)*R*s + B%s + q*s
   AS 4-7  alternate data  B + q*N/R          (non-in-place: the other bank)
   AS 8-10 coefficient     exponent c of W_N, times 1, 2, 3, left-justified
-  AS 11   shading         the AS 0 data address, left-justified
+  AS 11   shading         8000h minus the AS 8 address (N/2 - c, the mirror point)
   AS 12-15 RVI data       radix-2 real-valued-input, 2N points
 All data addresses are OR'ed with the offset above the transform length.
 
@@ -71,7 +71,7 @@ def addresses(tl, ty, p, b):
     a = [(g * R * s + j + q * s) & (n - 1) for q in range(4)]
     a += [(b + q * n // R) & (n - 1) for q in range(4)]
     a += [(m * c << sh) & 0xFFFF for m in (1, 2, 3)]
-    a += [a[0] << sh & 0xFFFF]
+    a += [(0x8000 - (c << sh)) & 0xFFFF]
     # RVI: 2N points, radix-2 columns of N/4 four-address butterflies
     rl = tl + 2
     rv = ((b >> p) << (p + 2)) | ((b & ((1 << p) - 1)) << 1)
@@ -254,6 +254,17 @@ def selftest():
             (0, 1, 4, 5), (2, 3, 6, 7), (8, 9, 12, 13), (10, 11, 14, 15),
             (0, 1, 8, 9), (2, 3, 10, 11), (4, 5, 12, 13), (6, 7, 14, 15)])
     expect('RVI KNZ', knz, [0, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0])
+    # shading (1986 handbook): a radix-2 DIF first column weights points x and
+    # x + N/2 from a symmetric half-table of N/2 + 1 points, AS 8 for x and
+    # AS 11 for N - (x + N/2); 16 points, left-justified (4096 per point)
+    pairs, idx = [], set()
+    for b in range(8):
+        x = addresses(3, 0b010, 0, b)['addr']
+        w8, w11 = x[8] >> 12, x[11] >> 12
+        pairs.append((x[0], w8, x[1], w11))
+        idx |= {w8, w11}
+    expect('shading pairs', pairs, [(k, k, k + 8, 16 - (k + 8)) for k in range(8)])
+    expect('shading half-table', sorted(idx), list(range(9)))
     # offsets: RESET/LOAD ORs the port onto the unused bits, per group (Figure 2B)
     chip = Am29540()
     chip.step(stim(TL=3, TSEL_n=0, TSTRB_n=0, SEL_n=0, STRB_n=0, I=RESET))

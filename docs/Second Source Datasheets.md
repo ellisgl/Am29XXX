@@ -18,6 +18,8 @@ Used to settle open issues:
 * http://bitsavers.trailing-edge.com/components/idt/_dataBooks/1990_IDT_Logic_Data_Book.pdf - IDT49C460 (pin-for-pin Am29C660 equivalent, #21, #23, #25); IDT7216/IDT7217 (Am29516/Am29517, same FT wording as AMD); IDT29FCT52/520/521; IDT39C60 (Am2960).
 * http://bitsavers.trailing-edge.com/components/idt/_dataBooks/1992_IDT_High_Performance_Logic_Data_Book.pdf - the same IDT parts.
 * The AMD sheets' own block diagrams settled the Am2906/2907/2916A/2917A parity (#79, #80).
+* http://bitsavers.trailing-edge.com/components/amd/bitslice/1986_Am29500_Family_Handbook_Array_Processing_and_Digital_Signal_Processing.pdf - its FFT board microcode and "One-chip FFT sequencer" article settled the Am29540 shading address (#73, replica changed) and the Am29501 R/S operand sources (#69); support for the Am29501 borrow sense (#70).
+* http://bitsavers.trailing-edge.com/components/amd/bitslice/1988_AMD_Am29300_Demonstration_System_Application_Note.pdf - Am29331 interrupt cycle (#28); Am29325 flags follow F's transparent/clocked mode (#38); a reset/CIN remark (#30).
 
 Nothing for the open issues:
 * datasheet4u Am2952, IDT 49C402, Rochester 2903AFM-B: image-only scans.
@@ -25,5 +27,7 @@ Nothing for the open issues:
 * Motorola 1978 European Selection: MC2901/MC2911 only. Signetics 1991 catalog and 1984 Bipolar LSI manual: 2901, 2960, 2964, 2970 only.
 * AMD 1978 Schottky book: Am26S10/11 are only "bus compatible" with the Am2905-2907.
 * datasheetarchive.com link: a search page, no datasheet.
+* AMD 1986 Am2968A sheet (bitsavers amd/_dataSheets): no counter carries drawn (#78). AMD 1981 Am2960 Series Dynamic Memory Support Handbook: predates the Am2968.
+* Already the project's sources, nothing more: AMD 1985 Am29300 Family Handbook, 1987 Am29332 Instruction Manual, 1988 Am29C300/29300 Data Book.
 
 Second sources still worth finding: TRW MPY016K (Am29516 FT), and any equivalents of the Am29323, Am29325, Am29327, Am29331/332/334/337/338, Am29114, Am29501 or Am29540.

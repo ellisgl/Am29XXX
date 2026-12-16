@@ -4,7 +4,10 @@
 //   DIF, PSD_n HIGH: J * R^P       DIF, PSD_n LOW: rev_(S-1-P)(G) * R^P
 //   DIT, PSD_n HIGH: rev_P(G) * s  DIT, PSD_n LOW: J * N/R^(P+1)
 // left-justified (address = c * 65536/N): AS 8, 9, 10 give c, 2c, 3c. AS 11
-// (shading) gives the AS 0 data address left-justified.
+// (shading, "inverted constant address 1") gives 8000h minus the AS 8
+// address: N/2 - c, the mirror half of a symmetric weighting half-table
+// (1986 Am29500 handbook: the chip "addresses such half tables by
+// generating both x and N-x").
 module am29540_coefficient_address (
     input  wire [1:0]  AS,
     input  wire        RADIX4,
@@ -16,7 +19,6 @@ module am29540_coefficient_address (
     input  wire [15:0] G,
     input  wire [15:0] J,
     input  wire [4:0]  KS,
-    input  wire [15:0] A0,
     output wire [15:0] ADDR
 );
     wire [4:0]  r  = RADIX4 ? 5'd2 : 5'd1;
@@ -38,8 +40,8 @@ module am29540_coefficient_address (
         case (AS)
             2'd0: m = c;
             2'd1: m = c << 1;
-            2'd2: m = c + (c << 1);
-            default: m = A0;
+            default: m = c + (c << 1);
         endcase
-    assign ADDR = m << sh;
+    wire [15:0] c1 = c << sh;
+    assign ADDR = (AS == 2'd3) ? 16'h8000 - c1 : m << sh;
 endmodule

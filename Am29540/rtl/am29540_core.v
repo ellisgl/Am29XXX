@@ -18,7 +18,7 @@ module am29540_core (
     wire        radix4 = TYQ[2], psd_n = TYQ[1], dit = TYQ[0];
     wire [4:0]  lg, ks;
     wire [3:0]  s_m1, p;
-    wire [15:0] nb_m1, b, offc, offr, data, coef, rvi, a0, g, j;
+    wire [15:0] nb_m1, b, offc, offr, data, coef, rvi, g, j;
     wire        col_odd, knz;
 
     am29540_geometry u_geo (.TL(TLQ), .RADIX4(radix4), .LG(lg), .S_M1(s_m1), .NB_M1(nb_m1));
@@ -27,10 +27,10 @@ module am29540_core (
     am29540_offset_register u_off (.CP(CP), .I(I), .AS_HI(AS[3:2]),
                                    .PORT(A_oe ? A_out : A_in), .OFFC(offc), .OFFR(offr));
     am29540_data_address u_data (.AS(AS[2:0]), .RADIX4(radix4), .PSD_n(psd_n), .LG(lg), .P(p),
-                                 .B(b), .OFFC(offc), .ADDR(data), .A0(a0), .G(g), .J(j), .KS(ks));
+                                 .B(b), .OFFC(offc), .ADDR(data), .G(g), .J(j), .KS(ks));
     am29540_coefficient_address u_coef (.AS(AS[1:0]), .RADIX4(radix4), .PSD_n(psd_n), .DIT(dit),
                                         .LG(lg), .S_M1(s_m1), .P(p), .G(g), .J(j), .KS(ks),
-                                        .A0(a0), .ADDR(coef));
+                                        .ADDR(coef));
     am29540_rvi_address u_rvi (.AS(AS[1:0]), .TL(TLQ), .P(p), .B(b), .OFFR(offr), .ADDR(rvi),
                                .KNZ(knz));
     am29540_output_mux u_out (.AS_HI(AS[3:2]), .OE_n(OE_n), .DATA(data), .COEF(coef), .RVI(rvi),

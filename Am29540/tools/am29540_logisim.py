@@ -135,7 +135,7 @@ def data_address(p):
     for n, w in (('AS', 3), ('RADIX4', 1), ('PSD_n', 1), ('LG', 5), ('P', 4), ('B', 16),
                  ('OFFC', 16)):
         c.input(n, w)
-    for n, w in (('ADDR', 16), ('A0', 16), ('G', 16), ('J', 16), ('KS', 5)):
+    for n, w in (('ADDR', 16), ('G', 16), ('J', 16), ('KS', 5)):
         c.output(n, w)
     r, rp = r_rp(c)
     c.mux('PSD_n', [rp, sub5(c, sub5(c, 'LG', r), rp)], out='KS', width=5)
@@ -150,7 +150,6 @@ def data_address(p):
     inpl, alt = c.tmp('inpl'), c.tmp('alt')
     c.add('Adder', [('width', 16)], a=base, b=shift(c, q, ks, 'll'), out=inpl)
     c.add('Adder', [('width', 16)], a='B', b=shift(c, q, d4(c, sub5(c, 'LG', r)), 'll'), out=alt)
-    c.AND(base, mask, out='A0', width=16)
     nm = c.NOT(mask, width=16)
     c.OR(c.AND(c.mux(c.bit('AS', 3, 2), [inpl, alt], width=16), mask, width=16),
          c.AND('OFFC', nm, width=16), out='ADDR', width=16)
@@ -175,7 +174,7 @@ def digit_reverse(p):
 def coefficient_address(p, rev):
     c = p.circuit('am29540_coefficient_address', 'coefficient addresses')
     for n, w in (('AS', 2), ('RADIX4', 1), ('PSD_n', 1), ('DIT', 1), ('LG', 5), ('S_M1', 4),
-                 ('P', 4), ('G', 16), ('J', 16), ('KS', 5), ('A0', 16)):
+                 ('P', 4), ('G', 16), ('J', 16), ('KS', 5)):
         c.input(n, w)
     c.output('ADDR', 16)
     r, rp = r_rp(c)
@@ -191,8 +190,11 @@ def coefficient_address(p, rev):
     c2x = shift(c, cc, c.const(1, 4), 'll')
     c3x = c.tmp('c3')
     c.add('Adder', [('width', 16)], a=cc, b=c2x, out=c3x)
-    m = c.mux('AS', [cc, c2x, c3x, 'A0'], width=16)
-    shift(c, m, d4(c, sub5(c, c.const(16, 5), 'LG')), 'll', out='ADDR')
+    m = c.mux('AS', [cc, c2x, c3x, cc], width=16)
+    ms = shift(c, m, d4(c, sub5(c, c.const(16, 5), 'LG')), 'll')
+    mir = c.tmp('mir')                      # AS 11: 8000h minus the AS 8 address
+    c.add('Subtractor', [('width', 16)], a=c.const(0x8000, 16), b=ms, out=mir)
+    c.mux(c.AND(c.bit('AS', 2, 0), c.bit('AS', 2, 1)), [ms, mir], out='ADDR', width=16)
     return c
 
 
@@ -265,9 +267,9 @@ def build(name='am29540', clocked=False):
     t.sub(offsets(p), CP='CP', I='I', AS_HI=as_hi, PORT=t.mux('A_oe', ['A_in', 'A_out'], width=16),
           OFFC='offc', OFFR='offr')
     t.sub(data_address(p), AS=t.bits('AS', 4, [(0, 2)])[0], RADIX4=rx, PSD_n=psd, LG='lg', P='p',
-          B='b', OFFC='offc', ADDR='data', A0='a0', G='g', J='j', KS='ks')
+          B='b', OFFC='offc', ADDR='data', G='g', J='j', KS='ks')
     t.sub(coefficient_address(p, digit_reverse(p)), AS=t.bits('AS', 4, [(0, 1)])[0], RADIX4=rx,
-          PSD_n=psd, DIT=dit, LG='lg', S_M1='s_m1', P='p', G='g', J='j', KS='ks', A0='a0',
+          PSD_n=psd, DIT=dit, LG='lg', S_M1='s_m1', P='p', G='g', J='j', KS='ks',
           ADDR='coef')
     t.sub(rvi_address(p), AS=t.bits('AS', 4, [(0, 1)])[0], TL='tlq', P='p', B='b', OFFR='offr',
           ADDR='rvi', KNZ='knz')
