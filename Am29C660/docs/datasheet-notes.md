@@ -110,6 +110,24 @@ clocked part.
 8. **The check bit inversion** sits in the upper slice. This is invisible
    in the 64-bit results; it shows only on the lower slice's partial SC.
 
+## Second source: IDT49C460
+
+The IDT49C460 (1990 IDT Logic Data Book, section 5.11; pin-for-pin the same 68-pin layout and Diagnostic Latch coding as the Am29C660) answers three readings, all as the replica already has them:
+
+- Lower slice correction: "The MUX shown on the functional block diagram is
+  used to select the CB0-7 pins as the syndrome bits rather than internally
+  generated syndrome bits." The CB pins run straight to that MUX in its
+  block diagram.
+- ERROR and MULT ERROR are "forced HIGH in the Generate Mode"; its Table 3
+  gives "High" for Diagnostic Generate.
+- Initialize: "The Data Input Latch outputs are forced to zeros and latched
+  upon removal of Initialize Mode" (LE_IN LOW).
+
+Its Table 2 decodes DIAG MODE 11 by CORRECT alone (Pass-Thru or Initialize),
+with no GENERATE condition, which supports the DIAG MODE 11 reading above.
+Its block diagram also has a MUX choosing the CB pins or the Check Bit Input
+Latch, which AMD's diagram does not show; its select is not described.
+
 ## Verification
 
 - **Model `selftest`:** the charts have distinct odd-weight columns, the

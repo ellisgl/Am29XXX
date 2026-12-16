@@ -39,7 +39,7 @@ class Am2915(oc.Am2905):
     def outputs(self, s):
         o = super().outputs(dict(s, BE_n=1))       # receiver and parity: BE only picks parity
         if self.part != '2905':
-            o['ODD'] = oc.xnor4(self.q if s['BE_n'] else self.sel(s))
+            o['ODD'] = oc.xor4(self.q if s['BE_n'] else self.sel(s))
         (out, oe), _ = self.bus(s)
         o.update(BUS_out=out if oe else None, BUS_oe=oe)
         return o
@@ -82,7 +82,7 @@ def selftest(part='2915'):
     o = dict(zip(TRACE, b.step(pins(RLE_n=0, BUS_in=~want & 0xF))))
     expect('second transceiver receives', o['R'], want)
     if part != '2915':
-        expect('parity check', b.outputs(pins())['ODD'], oc.xnor4(~want))
+        expect('parity check', b.outputs(pins())['ODD'], oc.xor4(~want))
     print('selftest %s: %d errors' % (part, bad))
     return 1 if bad else 0
 

@@ -42,8 +42,8 @@ public class Am2905 extends Chip {
     return Arrays.asList(names).indexOf(n);
   }
 
-  static long xnor4(long x) {
-    return 1 - Long.bitCount(x & 0xF) % 2;
+  static long xor4(long x) {
+    return Long.bitCount(x & 0xF) % 2;
   }
 
   /** The bus as the receiver sees it, given BE, the driver register and the pins. */
@@ -72,6 +72,6 @@ public class Am2905 extends Chip {
     }
     out[o++] = ~g[1] & 0xF;
     if (!part.equals("2906")) out[o++] = in[pin("OE_n")] == 0 ? 1 : 0;
-    if (!part.equals("2905")) out[o] = xnor4(be != 0 ? g[1] : sel);
+    if (!part.equals("2905")) out[o] = xor4(be != 0 ? g[1] : sel);
   }
 }

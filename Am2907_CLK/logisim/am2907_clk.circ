@@ -758,7 +758,7 @@
       <circ-port dir="in" pin="70,40" x="50" y="80"/>
       <circ-port dir="in" pin="91,70" x="50" y="100"/>
       <circ-port dir="in" pin="91,100" x="50" y="120"/>
-      <circ-port dir="out" pin="667,40" x="150" y="80"/>
+      <circ-port dir="out" pin="657,40" x="150" y="80"/>
       <circ-anchor facing="east" x="50" y="50"/>
     </appear>
     <comp lib="0" loc="(70,40)" name="Pin">
@@ -776,7 +776,7 @@
       <a name="width" val="4"/>
       <a name="label" val="Q"/>
     </comp>
-    <comp lib="0" loc="(667,40)" name="Pin">
+    <comp lib="0" loc="(657,40)" name="Pin">
       <a name="appearance" val="NewPins"/>
       <a name="facing" val="west"/>
       <a name="type" val="output"/>
@@ -791,7 +791,7 @@
       <a name="bit2" val="2"/>
       <a name="bit3" val="3"/>
     </comp>
-    <comp lib="1" loc="(330,270)" name="XNOR Gate">
+    <comp lib="1" loc="(320,270)" name="XOR Gate">
       <a name="width" val="1"/>
       <a name="inputs" val="4"/>
       <a name="xor" val="odd"/>
@@ -804,12 +804,12 @@
       <a name="bit2" val="2"/>
       <a name="bit3" val="3"/>
     </comp>
-    <comp lib="1" loc="(330,590)" name="XNOR Gate">
+    <comp lib="1" loc="(320,590)" name="XOR Gate">
       <a name="width" val="1"/>
       <a name="inputs" val="4"/>
       <a name="xor" val="odd"/>
     </comp>
-    <comp lib="2" loc="(550,80)" name="Multiplexer">
+    <comp lib="2" loc="(540,80)" name="Multiplexer">
       <a name="select" val="1"/>
       <a name="width" val="1"/>
     </comp>
@@ -828,7 +828,7 @@
       <a name="width" val="4"/>
       <a name="label" val="Q"/>
     </comp>
-    <comp lib="0" loc="(657,40)" name="Tunnel">
+    <comp lib="0" loc="(647,40)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="width" val="1"/>
       <a name="label" val="ODD"/>
@@ -878,7 +878,7 @@
       <a name="width" val="1"/>
       <a name="label" val="zs_4"/>
     </comp>
-    <comp lib="0" loc="(340,270)" name="Tunnel">
+    <comp lib="0" loc="(330,270)" name="Tunnel">
       <a name="facing" val="west"/>
       <a name="width" val="1"/>
       <a name="label" val="zg_5"/>
@@ -928,27 +928,27 @@
       <a name="width" val="1"/>
       <a name="label" val="zs_9"/>
     </comp>
-    <comp lib="0" loc="(340,590)" name="Tunnel">
+    <comp lib="0" loc="(330,590)" name="Tunnel">
       <a name="facing" val="west"/>
       <a name="width" val="1"/>
       <a name="label" val="zg_10"/>
     </comp>
-    <comp lib="0" loc="(490,60)" name="Tunnel">
+    <comp lib="0" loc="(480,60)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="width" val="1"/>
       <a name="label" val="zg_5"/>
     </comp>
-    <comp lib="0" loc="(490,90)" name="Tunnel">
+    <comp lib="0" loc="(480,90)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="width" val="1"/>
       <a name="label" val="zg_10"/>
     </comp>
-    <comp lib="0" loc="(560,80)" name="Tunnel">
+    <comp lib="0" loc="(550,80)" name="Tunnel">
       <a name="facing" val="west"/>
       <a name="width" val="1"/>
       <a name="label" val="ODD"/>
     </comp>
-    <comp lib="0" loc="(530,110)" name="Tunnel">
+    <comp lib="0" loc="(520,110)" name="Tunnel">
       <a name="facing" val="north"/>
       <a name="width" val="1"/>
       <a name="label" val="BE_n"/>
@@ -956,7 +956,7 @@
     <wire from="(70,40)" to="(80,40)"/>
     <wire from="(91,70)" to="(101,70)"/>
     <wire from="(91,100)" to="(101,100)"/>
-    <wire from="(667,40)" to="(657,40)"/>
+    <wire from="(657,40)" to="(647,40)"/>
     <wire from="(200,160)" to="(190,160)"/>
     <wire from="(220,130)" to="(230,130)"/>
     <wire from="(230,130)" to="(230,110)"/>
@@ -978,7 +978,7 @@
     <wire from="(260,290)" to="(250,290)"/>
     <wire from="(250,290)" to="(250,320)"/>
     <wire from="(250,320)" to="(210,320)"/>
-    <wire from="(330,270)" to="(340,270)"/>
+    <wire from="(320,270)" to="(330,270)"/>
     <wire from="(200,480)" to="(190,480)"/>
     <wire from="(220,450)" to="(230,450)"/>
     <wire from="(230,450)" to="(230,430)"/>
@@ -1000,13 +1000,13 @@
     <wire from="(260,610)" to="(250,610)"/>
     <wire from="(250,610)" to="(250,640)"/>
     <wire from="(250,640)" to="(210,640)"/>
-    <wire from="(330,590)" to="(340,590)"/>
-    <wire from="(520,70)" to="(510,70)"/>
-    <wire from="(510,70)" to="(510,60)"/>
-    <wire from="(510,60)" to="(490,60)"/>
-    <wire from="(520,90)" to="(500,90)"/>
-    <wire from="(500,90)" to="(490,90)"/>
-    <wire from="(550,80)" to="(560,80)"/>
-    <wire from="(530,100)" to="(530,110)"/>
+    <wire from="(320,590)" to="(330,590)"/>
+    <wire from="(510,70)" to="(500,70)"/>
+    <wire from="(500,70)" to="(500,60)"/>
+    <wire from="(500,60)" to="(480,60)"/>
+    <wire from="(510,90)" to="(490,90)"/>
+    <wire from="(490,90)" to="(480,90)"/>
+    <wire from="(540,80)" to="(550,80)"/>
+    <wire from="(520,100)" to="(520,110)"/>
   </circuit>
 </project>

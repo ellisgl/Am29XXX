@@ -6,12 +6,16 @@ Source: `Am2906_1985-databook.pdf` (BIP85), with a text layer.
   flip-flops". The parity output table and the description say "odd parity
   is generated based on the A or B field data input to the driver register"
   ("Ii = selected input Ai or Bi"), and the switching table times "A or B
-  Data to Odd Parity Output". The replica uses the selected inputs.
-- **Parity polarity.** The parity output table prints ODD = I0 ⊕ I1 ⊕ I2 ⊕ I3
-  (no bar). The function table gives ODD HIGH both with all four bits LOW
-  and with all four HIGH, and the part is an "odd parity generator". The
-  replica's ODD is HIGH for an even number of 1s, so the five bits are odd.
-  Listed in [../../docs/open-issues.md](../../docs/open-issues.md).
+  Data to Odd Parity Output". The block diagram settles it: each parity tap
+  leaves the A/B mux output, before the D flip-flop. The replica uses the
+  selected inputs; "PD" is a misprint.
+- **Parity polarity: XOR.** The parity output table prints
+  ODD = I0 ⊕ I1 ⊕ I2 ⊕ I3, with no bar, in both the 1983 and 1985 books. The
+  block diagram's tree agrees: XNOR pairs, an XNOR of those (the XNOR of all
+  four), an AND-OR select on BE, and a NOR into ODD, giving the XOR. "Odd
+  parity output" names the output as the 74280's ΣODD does (HIGH for an odd
+  number of 1s). The function table's ODD column (H on single-bit rows) does
+  not determine it. Until 2026-12-15 the replica used XNOR.
 - The receiver outputs have no enable (pin 12 is ODD).
 
 The receiver latches are level sensitive, so there is a

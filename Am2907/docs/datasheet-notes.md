@@ -5,10 +5,9 @@ Source: `Am2907-2908_1985-databook.pdf` (BIP85), with a text layer.
 - The Am2907 and Am2908 share a sheet and the same logic; they differ only
   in receiver threshold (2.0 V, and 1.5 V for the DEC Q-bus Am2908).
 - **Parity.** "Odd parity is generated based on the A field data input"
-  with BE LOW, and from the receiver latches with BE HIGH. The polarity
-  reading is the Am2906's (HIGH for an even number of 1s); the table prints
-  ODD = A0 ⊕ A1 ⊕ A2 ⊕ A3. Listed in
-  [../../docs/open-issues.md](../../docs/open-issues.md).
+  with BE LOW, and from the receiver latches with BE HIGH. ODD is the XOR
+  of the four bits, as the table prints (ODD = A0 ⊕ A1 ⊕ A2 ⊕ A3) and the
+  block diagram's gate tree gives. See the Am2906 notes.
 
 The receiver latches are level sensitive, so there is a
 [Am2907_CLK](../../Am2907_CLK/docs/am2907_clk.md) with them as flip-flops on DRCP.

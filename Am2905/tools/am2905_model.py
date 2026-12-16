@@ -31,8 +31,10 @@ STATE = 'D Q'.split()
 TRACE = OUTS + STATE
 
 
-def xnor4(x):
-    return 1 - bin(x & 0xF).count('1') % 2
+def xor4(x):
+    """ODD: the parity table's I0 ^ I1 ^ I2 ^ I3, confirmed by the block
+    diagram's gate tree."""
+    return bin(x & 0xF).count('1') % 2
 
 
 class Am2905:
@@ -56,7 +58,7 @@ class Am2905:
         oe = 1 if self.part == '2906' else 1 - s['OE_n']
         odd = None
         if self.part != '2905':
-            odd = xnor4(self.q if s['BE_n'] else self.sel(s))
+            odd = xor4(self.q if s['BE_n'] else self.sel(s))
         return dict(BUS_low=low, R=r if oe else None, R_oe=oe, ODD=odd)
 
     def step(self, s):
@@ -106,9 +108,9 @@ def selftest(part='2905'):
     if part != '2906':
         expect('OE HIGH', b.outputs(pins(OE_n=1))['R'], None)
     if part != '2905':
-        expect('parity check (BE HIGH)', b.outputs(pins())['ODD'], xnor4(~want))
-        expect('parity generate (BE LOW)', b.outputs(pins(BE_n=0, A=0b0111, B=0b0111))['ODD'], 0)
-        expect('odd parity of 0000 is 1', b.outputs(pins(BE_n=0))['ODD'], 1)
+        expect('parity check (BE HIGH)', b.outputs(pins())['ODD'], xor4(~want))
+        expect('parity generate (BE LOW)', b.outputs(pins(BE_n=0, A=0b0111, B=0b0111))['ODD'], 1)
+        expect('ODD of 0000 is 0 (XOR)', b.outputs(pins(BE_n=0))['ODD'], 0)
     print('selftest %s: %d errors' % (part, bad))
     return 1 if bad else 0
 

@@ -82,7 +82,7 @@ def receiver_output(p):
 def parity(p):
     c = p.circuit('am2906_parity', 'odd parity')
     c.input('BE_n'), c.input('I', 4), c.input('Q', 4), c.output('ODD')
-    c.mux('BE_n', [c.XNOR(*c.split('I', 4)), c.XNOR(*c.split('Q', 4))], out='ODD')
+    c.mux('BE_n', [c.XOR(*c.split('I', 4)), c.XOR(*c.split('Q', 4))], out='ODD')
     return c
 
 

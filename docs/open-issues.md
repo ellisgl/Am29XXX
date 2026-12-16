@@ -81,14 +81,22 @@ short version. Add to it when a chip leaves a guess behind.
 2. **Lower slice correction path**: read as the CB pins feeding the
    bit-in-error decode directly (decode MUX in the block diagram), so
    LE_IN must be LOW while the upper syndrome is on those pins.
+   **Resolved:** the equivalent IDT49C460 (1990 IDT Logic Data Book, section 5.11; pin-for-pin the same 68-pin layout and Diagnostic Latch coding as the Am29C660) says "The MUX shown on the functional
+   block diagram is used to select the CB0-7 pins as the syndrome bits",
+   draws CB0-7 straight into that MUX, and times corrected data as
+   "(CB TO DATA, CODE 10 10)". (GitHub #21)
 3. **DIAG MODE 11 with GENERATE LOW**: read as Pass-Thru / Initialize with
    the Data Output Latch holding (Table 3 lists only "1 or ↓").
 4. **ERROR / MULT ERROR in Diagnostic Generate**: Table 3 shows "—"; read as
-   HIGH.
+   HIGH. **Resolved:** the IDT49C460's Table 3 gives "High" for Diagnostic
+   Generate, and its pin text says both are "forced HIGH in the Generate
+   Mode". (GitHub #23)
 5. **CODE ID 01 read from the Diagnostic Latch** in Internal Control: read as
    00.
 6. **Initialize**: read as clearing the Data Input Latch (level), as on the
-   Am2960.
+   Am2960. **Resolved:** the IDT49C460: "Initialize. The Data Input Latch
+   outputs are forced to zeros and latched upon removal of Initialize
+   Mode", with LE_IN LOW (Table 3 note 3). (GitHub #25)
 
 ## Am29331
 
@@ -289,9 +297,17 @@ The 1986 sheet is advance information without logic diagrams; see
    but the function table gives ODD HIGH for both all-LOW and all-HIGH data
    and calls the part an odd parity generator. The replica's ODD is HIGH for
    an even number of 1s (XNOR).
+   **Resolved (replica fixed):** the block diagrams of the Am2906, Am2907,
+   Am2916A and Am2917A all build ODD as XNOR pairs, an XNOR of those, an
+   AND-OR select on BE and a final NOR: the XOR of the four bits, as the
+   parity tables print (also in the 1983 book). The replica now uses XOR.
+   (GitHub #79)
 2. **Am2906 parity source with BE LOW.** The function table says "parity of
    D flip-flops"; the parity table and description say the selected A or B
    inputs. The replica uses the selected inputs.
+   **Resolved:** the Am2906 block diagram takes each parity tap from the
+   A/B mux output, before the D flip-flop. "PD" is a misprint; the replica
+   was right. (GitHub #80)
 
 ## Am2950 / Am2951 / Am2952 / Am2953
 
