@@ -11,6 +11,9 @@ Source: `Am2952-2953_1985-databook.pdf` (BIP85), with a text layer.
   register loading from a bus the chip itself drives takes that drive. The
   random tests avoid loading such a register on the same edge as the one
   that drives it, because which value it sees then depends on gate delays.
+- **No flags: confirmed.** The second-source CY29FCT52T (Cypress 1995 High-Performance Data Book, "function,
+  pinout, and drive compatible with ... AM2952; the Am2953 is its inverting twin") is a 24-pin part with clock,
+  clock enable and output enable per register, and no flags.
 
 ## Test results
 

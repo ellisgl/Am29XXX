@@ -235,6 +235,10 @@ The 1986 sheet is advance information without logic diagrams; see
    bit of the LSP". With FA LOW, that bit is the replicated sign. The replica
    rounds the MSP, adding at product bit 14. The chip may add at bit 15 of
    the unshifted product instead (the same question as the Am29323's item 2).
+   **Resolved:** the Cypress 1988 CMOS Data Book, CY7C516/CY7C517 ("pin compatible and functionally equivalent to Am29516/Am29517") says "FA = HIGH means RND adds to the 2^-15 bit
+   (P15), FA = LOW means RND adds to the 2^-16 bit (P14)". In the shifted
+   format P14 is 2^-16, which is unshifted product bit 14, as the replica
+   does. (GitHub #67)
 2. **FT** is read as a bypass mux: the product registers still load on their
    clocks while FT is HIGH.
 
@@ -269,6 +273,9 @@ The 1986 sheet is advance information without logic diagrams; see
 
 1. **Output select coding** (S1 S0 = 00 B2, 01 B1, 10 A2, 11 A1) is read from
    the Figure 3 timing diagram; the data book has no table.
+   **Resolved:** the CY29FCT520T sheet (Cypress 1995 High-Performance Data Book), "function, pinout, and drive
+   compatible with ... AM29520", gives the same output selection mux table,
+   and I=1 / I=2 as the B / A two-level pipelines, as the replica. (GitHub #77)
 
 ## Am2968
 
@@ -295,3 +302,7 @@ The 1986 sheet is advance information without logic diagrams; see
 2. **Am2952/Am2953 flags.** Their general description repeats the Am2950's
    text about flag flip-flops and edge-sensitive clears, but their pins and
    24-pin package have none. The replica has no flags.
+   **Resolved:** the CY29FCT52T (Cypress 1995 High-Performance Data Book), "function, pinout, and drive compatible
+   with ... AM2952", is a 24-pin part with clock, clock enable and output
+   enable per register and no flags. The flag text is a copy-paste from the
+   Am2950/Am2951 sheet. (GitHub #82)

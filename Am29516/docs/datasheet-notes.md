@@ -28,6 +28,11 @@ lacks.
 
 All storage is edge triggered (the Am29516's four clocks are separate
 registers), so there is no `_CLK` part.
+- **Rounding with FA LOW: confirmed.** The second-source Cypress 1988 CMOS Data Book, CY7C516/CY7C517 ("pin compatible and functionally equivalent to Am29516/Am29517") says RND adds
+  to 2^-15 (P15) with FA HIGH and to 2^-16 (P14) with FA LOW. That is
+  unshifted product bit 14 with FA LOW, as the replica does. Its FT text
+  ("the MSP and LSP registers are made transparent") does not settle whether
+  the registers still load while FT is HIGH.
 
 ## Test results
 

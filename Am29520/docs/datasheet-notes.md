@@ -16,6 +16,10 @@ file is in ../../Am29521/docs.
   [../../docs/open-issues.md](../../docs/open-issues.md).
 
 All storage is edge triggered, so there is no `_CLK` part.
+- **Output select coding: confirmed.** The second-source CY29FCT520T
+  (Cypress 1995 High-Performance Data Book, "function, pinout, and drive compatible with ... AM29520") prints the
+  output selection table: S1 S0 = 11 A1, 10 A2, 01 B1, 00 B2. It also gives
+  I = 1 as the two-level B pipeline and I = 2 as the A pipeline, as here.
 
 ## Test results
 
