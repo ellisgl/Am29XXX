@@ -1050,7 +1050,13 @@
     </comp>
     <comp loc="(270,60)" name="am29114_decode">
     </comp>
-    <comp lib="1" loc="(740,80)" name="OR Gate">
+    <comp lib="1" loc="(270,340)" name="NOT Gate">
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="1" loc="(740,80)" name="AND Gate">
+      <a name="width" val="1"/>
+    </comp>
+    <comp lib="1" loc="(740,180)" name="OR Gate">
       <a name="width" val="1"/>
     </comp>
     <comp loc="(3650,80)" name="am29114_intr_register">
@@ -1226,27 +1232,52 @@
     <comp lib="0" loc="(520,240)" name="Tunnel">
       <a name="facing" val="west"/>
       <a name="width" val="1"/>
-      <a name="label" val="D_oe"/>
+      <a name="label" val="rd_oe"/>
     </comp>
     <comp lib="0" loc="(520,270)" name="Tunnel">
       <a name="facing" val="west"/>
       <a name="width" val="2"/>
       <a name="label" val="rd_sel"/>
     </comp>
-    <comp lib="0" loc="(680,60)" name="Tunnel">
+    <comp lib="0" loc="(230,340)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="width" val="1"/>
       <a name="label" val="RESET"/>
     </comp>
+    <comp lib="0" loc="(280,340)" name="Tunnel">
+      <a name="facing" val="west"/>
+      <a name="width" val="1"/>
+      <a name="label" val="zi_1"/>
+    </comp>
+    <comp lib="0" loc="(680,60)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="width" val="1"/>
+      <a name="label" val="rd_oe"/>
+    </comp>
     <comp lib="0" loc="(680,100)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="width" val="1"/>
-      <a name="label" val="mclr"/>
+      <a name="label" val="zi_1"/>
     </comp>
     <comp lib="0" loc="(750,80)" name="Tunnel">
       <a name="facing" val="west"/>
       <a name="width" val="1"/>
-      <a name="label" val="zg_1"/>
+      <a name="label" val="D_oe"/>
+    </comp>
+    <comp lib="0" loc="(680,160)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="width" val="1"/>
+      <a name="label" val="RESET"/>
+    </comp>
+    <comp lib="0" loc="(680,200)" name="Tunnel">
+      <a name="facing" val="east"/>
+      <a name="width" val="1"/>
+      <a name="label" val="mclr"/>
+    </comp>
+    <comp lib="0" loc="(750,180)" name="Tunnel">
+      <a name="facing" val="west"/>
+      <a name="width" val="1"/>
+      <a name="label" val="zg_2"/>
     </comp>
     <comp lib="0" loc="(3540,60)" name="Tunnel">
       <a name="facing" val="east"/>
@@ -1266,7 +1297,7 @@
     <comp lib="0" loc="(3540,150)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="width" val="1"/>
-      <a name="label" val="zg_1"/>
+      <a name="label" val="zg_2"/>
     </comp>
     <comp lib="0" loc="(3540,180)" name="Tunnel">
       <a name="facing" val="east"/>
@@ -1311,7 +1342,7 @@
     <comp lib="0" loc="(890,110)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="width" val="1"/>
-      <a name="label" val="zg_1"/>
+      <a name="label" val="zg_2"/>
     </comp>
     <comp lib="0" loc="(890,140)" name="Tunnel">
       <a name="facing" val="east"/>
@@ -1336,7 +1367,7 @@
     <comp lib="0" loc="(2620,90)" name="Tunnel">
       <a name="facing" val="east"/>
       <a name="width" val="1"/>
-      <a name="label" val="zg_1"/>
+      <a name="label" val="zg_2"/>
     </comp>
     <comp lib="0" loc="(2620,120)" name="Tunnel">
       <a name="facing" val="east"/>
@@ -1640,9 +1671,14 @@
     <wire from="(430,230)" to="(440,230)"/>
     <wire from="(440,230)" to="(440,270)"/>
     <wire from="(440,270)" to="(520,270)"/>
+    <wire from="(240,340)" to="(230,340)"/>
+    <wire from="(270,340)" to="(280,340)"/>
     <wire from="(690,60)" to="(680,60)"/>
     <wire from="(690,100)" to="(680,100)"/>
     <wire from="(740,80)" to="(750,80)"/>
+    <wire from="(690,160)" to="(680,160)"/>
+    <wire from="(690,200)" to="(680,200)"/>
+    <wire from="(740,180)" to="(750,180)"/>
     <wire from="(3650,110)" to="(3640,110)"/>
     <wire from="(3640,110)" to="(3640,60)"/>
     <wire from="(3640,60)" to="(3540,60)"/>

@@ -85,7 +85,7 @@ class Am29114:
         c['V'] = self.out
         c['V_oe'] = int(not s['MINTA_n'] and not self.ven_n)
         c['VEN_n'] = self.ven_n
-        c['D_oe'] = int(op in (RDMK, RDSR, RDIR))
+        c['D_oe'] = int(op in (RDMK, RDSR, RDIR) and not s['RESET'])  # 1987 Rev C timing
         c['D_out'] = {RDMK: self.mk, RDSR: self.is_, RDIR: self.ir}.get(op, 0)
         c['op'] = op
         return c
@@ -173,6 +173,8 @@ def directed():
 
     c = Am29114()
     c.step(pins(RESET=1))
+    expect('RESET turns D off', (c.outputs(pins(I=RDIR, IEN_n=0, CS_n=0, RESET=1))['D_oe'],
+                                 c.outputs(pins(I=RDIR, IEN_n=0, CS_n=0))['D_oe']), (0, 1))
     c.step(pins(INTA_n=0xFF & ~0x24))            # pulse on INT2, INT5
     expect('pulse caught', c.ir, 0x24)
     o = c.outputs(pins())

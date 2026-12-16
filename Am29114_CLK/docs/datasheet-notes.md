@@ -27,5 +27,5 @@ There are no latches and no combinational loops.
 
 - `make`: the Am29114 selftest, then 50000 random cycles against the
   Am29114 model in its clocked reading (no sub-cycle pulses), 0 mismatches.
-- `make synth` (ECP5): 338 LUT4 and 41 flip-flops, no latches.
+- `make synth` (ECP5): 347 LUT4 and 41 flip-flops, no latches.
 - `make logisim`: 3000 cycles (9002 vector rows), 0 failures.

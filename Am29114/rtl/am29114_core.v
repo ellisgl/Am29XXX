@@ -28,9 +28,13 @@ module am29114_core (
     wire [2:0] vec, svc;
     wire [7:0] mk, is, hs;
     wire       clr_all = RESET || mclr;
+    wire       rd_oe;
+    // RESET HIGH turns the D driver off (1987 Rev C sheet: "RESET Enable D0-7"
+    // and "RESET Disable D0-7" times, and RESET drawn into the decode).
+    assign D_oe = rd_oe && !RESET;
 
     am29114_decode u_dec (.IEN_n(IEN_n), .CS_n(CS_n), .I(I), .MCLR(mclr), .CHSR(chsr),
-                          .CCIR(ccir), .MK_OP(mk_op), .IS_OP(is_op), .IR_OP(ir_op), .D_oe(D_oe),
+                          .CCIR(ccir), .MK_OP(mk_op), .IS_OP(is_op), .IR_OP(ir_op), .D_oe(rd_oe),
                           .RD_SEL(rd_sel));
     am29114_intr_register u_ir (.CP(CP), .IM(IM), .REQ(REQ), .CLR_ALL(clr_all), .CCIR(ccir),
                                 .HS(hs), .OP(ir_op), .D(D_in), .ACK(ack), .VEC(V), .IR(IR));

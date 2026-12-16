@@ -10,6 +10,12 @@ Sources (in this folder):
 - `Am29114_1985-advance-info.pdf`: the one-page 1985 preview (BIP85 6-18),
   with the same block diagram.
 
+Checked later: the December 1987 Rev C preliminary sheet (20 pages, AMD
+publication 05190, `Am29114_1987-revC.pdf` in this folder).
+Its text and Table 1 match the 1986 sheet; it adds switching
+characteristics, which give the D-bus RESET gating below and support the
+CASOUT1 reading.
+
 Pages were read as 130-300 dpi renderings. Where the sheet is silent, the
 reading below is the simplest one consistent with the text. Each is listed
 in [../../docs/open-issues.md](../../docs/open-issues.md).
@@ -27,7 +33,20 @@ in [../../docs/open-issues.md](../../docs/open-issues.md).
   instruction or acknowledge can still change a bit for one cycle.
 - **RESET** clears the latches as well as the registers. The latches are
   cleared while RESET is HIGH (the sheet says "on the next active clock
-  edge"; a latch has no clock). A line held LOW during RESET wins.
+  edge"; a latch has no clock). A line held LOW during RESET wins. The 1987
+  sheet repeats that wording and gives RESET setup and hold times to CP.
+  Its tINT1, "Required Interrupt LOW Time to Guarantee Automatic Clearing
+  of Interrupt Reg." (pulse mode, at most 2 TCP), fits a set-dominant
+  latch: a line still LOW after that keeps the request alive.
+- **RESET and the D bus.** The 1987 sheet times "RESET Enable D0-7" and
+  "RESET Disable D0-7" (27 ns), and its block diagram draws RESET into the
+  instruction decode. The replica turns the D driver off while RESET is
+  HIGH, even for a read instruction.
+- **CASOUT1** is "Forced HIGH if any bit in the in-service register is set
+  or if CASIN1 is HIGH". The 1987 sheet gives a direct "Delay from CASIN1
+  to CASOUT1" (15 ns) and "Delay from CP to CASOUT1" (23 ns), with no
+  post-delay variants, so the replica uses the live CASIN1 and in-service
+  register in both modes.
 - **MCLR** clears the interrupt, in-service and mask registers, like RESET,
   but not the latches (an instruction-driven latch clear would be a glitch
   hazard, and the sheet does not say). Both beat everything else in the
@@ -101,6 +120,6 @@ highest request pending at the MINTR cycle.
 - `make`: lint, the selftest (0 errors, 2107 acknowledges), and 50000
   random cycles of RTL against the model with 0 mismatches. The stimulus
   includes pulses shorter than a cycle.
-- `make synth` (ECP5): 352 LUT4 and 33 flip-flops. The 8 latches map into
+- `make synth` (ECP5): 341 LUT4 and 33 flip-flops. The 8 latches map into
   LUTs.
 - `make logisim`: 3000 cycles (12002 vector rows), 0 failures.

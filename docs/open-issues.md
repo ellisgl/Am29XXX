@@ -245,14 +245,19 @@ The 1986 sheet is advance information without logic diagrams; see
    (no hold), so an acknowledged level request reappears in IR next cycle
    (it is then blocked by its in-service bit).
 2. **RESET and the latches**: cleared while RESET is HIGH, not on a clock
-   edge; a line held LOW wins. **MCLR** does not clear the latches.
+   edge; a line held LOW wins. **MCLR** does not clear the latches. The
+   December 1987 Rev C sheet repeats "cleared on the next active clock
+   edge" for the latches too; it adds only RESET setup/hold times to CP.
+   (GitHub #63)
 3. **Empty in-service register**: a hidden flag next to S lets any request
    pass when nothing is in service. The sheet's 3-bit S cannot say this.
 4. **Same-cycle order**: CCIR, then BSIR/BCIR/LDIR, then the acknowledge
    on IR. CHSR, then the acknowledge, then BSSR/BCSR/LDSR on IS. Only the
    instruction-vs-acknowledge order is given (notes 5, 6).
 5. **CASOUT1** uses the live CASIN1 and in-service register, even in
-   post-delay mode.
+   post-delay mode. Supported by the December 1987 Rev C sheet's switching
+   table: "Delay from CASIN1 to CASOUT1" 15 ns and "Delay from CP to
+   CASOUT1" 23 ns, with no post-delay variants. (GitHub #66)
 
 ## Am29516 / Am29517
 

@@ -82,7 +82,7 @@ public class Am29114 extends Chip {
         r[CI1D] = ci1in;
         continue;
       }
-      boolean rd = op == 7 || op == 11 || op == 15;
+      boolean rd = (op == 7 || op == 11 || op == 15) && reset == 0;  // RESET turns D off
       out[0] = op == 7 ? r[MK] : op == 11 ? r[IS] : op == 15 ? r[IR] : 0;
       out[1] = rd ? 1 : 0;
       out[2] = r[OUT];

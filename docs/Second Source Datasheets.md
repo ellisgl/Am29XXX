@@ -19,6 +19,7 @@ Used to settle open issues:
 * http://bitsavers.trailing-edge.com/components/idt/_dataBooks/1992_IDT_High_Performance_Logic_Data_Book.pdf - the same IDT parts.
 * The AMD sheets' own block diagrams settled the Am2906/2907/2916A/2917A parity (#79, #80).
 * http://bitsavers.trailing-edge.com/components/amd/bitslice/1986_Am29500_Family_Handbook_Array_Processing_and_Digital_Signal_Processing.pdf - its FFT board microcode and "One-chip FFT sequencer" article settled the Am29540 shading address (#73, replica changed) and the Am29501 R/S operand sources (#69); support for the Am29501 borrow sense (#70).
+* http://bitsavers.trailing-edge.com/components/amd/bitslice/_dataSheets/1987_29114.pdf - December 1987 Rev C Am29114 sheet with switching characteristics: RESET turns the D bus off (replica changed), support for CASOUT1 (#66). Copied to Am29114/docs.
 * http://bitsavers.trailing-edge.com/components/amd/bitslice/1988_AMD_Am29300_Demonstration_System_Application_Note.pdf - Am29331 interrupt cycle (#28); Am29325 flags follow F's transparent/clocked mode (#38); a reset/CIN remark (#30).
 
 Nothing for the open issues:
@@ -28,6 +29,7 @@ Nothing for the open issues:
 * AMD 1978 Schottky book: Am26S10/11 are only "bus compatible" with the Am2905-2907.
 * datasheetarchive.com link: a search page, no datasheet.
 * AMD 1986 Am2968A sheet (bitsavers amd/_dataSheets): no counter carries drawn (#78). AMD 1981 Am2960 Series Dynamic Memory Support Handbook: predates the Am2968.
+* The other AMD single sheets in bitsavers amd/bitslice/_dataSheets (1984/1986 Am29325, 1986 Am29203, 29331, 29334, 29337, 29C323; 1987 Am29332, 29338, 29501A, 29C327, 29C331, 29C334; 1988 Am29C516, 29C660): image-only scans (OCR'd); their wording matches the data books already used.
 * Already the project's sources, nothing more: AMD 1985 Am29300 Family Handbook, 1987 Am29332 Instruction Manual, 1988 Am29C300/29300 Data Book.
 
 Second sources still worth finding: TRW MPY016K (Am29516 FT), and any equivalents of the Am29323, Am29325, Am29327, Am29331/332/334/337/338, Am29114, Am29501 or Am29540.

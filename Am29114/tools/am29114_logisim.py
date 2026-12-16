@@ -235,7 +235,8 @@ def core(p):
     for n, w in PINS_OUT:
         c.output(n, w)
     c.sub(decode(p), IEN_n='IEN_n', CS_n='CS_n', I='I', MCLR='mclr', CHSR='chsr', CCIR='ccir',
-          MK_OP='mk_op', IS_OP='is_op', IR_OP='ir_op', D_oe='D_oe', RD_SEL='rd_sel')
+          MK_OP='mk_op', IS_OP='is_op', IR_OP='ir_op', D_oe='rd_oe', RD_SEL='rd_sel')
+    c.AND('rd_oe', c.NOT('RESET'), out='D_oe')  # RESET turns the D driver off
     clr_all = c.OR('RESET', 'mclr')
     c.sub(intr_register(p), CP='CP', IM='IM', REQ='REQ', CLR_ALL=clr_all, CCIR='ccir', HS='hs',
           OP='ir_op', D='D_in', ACK='ack', VEC='V', IR='IR')
