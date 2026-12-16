@@ -12,6 +12,17 @@ completely; the replica transcribes them.
   per 512 × 512 × 4 cycles, and every row is refreshed every 512 cycles.
   Refresh without scrubbing steps only the row counter. Listed in
   [../../docs/open-issues.md](../../docs/open-issues.md).
+  The Am2968A sheet in AMD's *1990 Dynamic Memory Design Data Book/Handbook*
+  (Rev. D, January 1990, p. 6-88) is no more specific: its block diagram
+  shows the same three counters on RASI with no carry between them.
+  The Am29C668, the CMOS controller that took over this job, does give the
+  order (same book, p. 6-241): "The size of the Row and Column Refresh
+  Counters are automatically adjusted for the DRAM size being used. This is
+  done by selecting the proper Row Counter output to go to the low order
+  Column Counter input and similarly selecting the proper Column Counter
+  output to go to the low order Bank Counter input." That is the
+  row → column → bank chain the replica uses. It is good evidence for the
+  Am2968 too, but it is not the Am2968's own sheet.
 - **Clear Refresh Counter** clears all three counters on RASI's HIGH-to-LOW
   transition, as the table says. Read/Write leaves the counters alone.
 - **CS** only blocks Read/Write ("the device will not enter the Read/Write

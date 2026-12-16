@@ -356,7 +356,9 @@ The 1986 sheet is advance information without logic diagrams; see
    counter each cycle, the column counter when the row counter wraps, and the
    bank counter when both wrap; the data book does not give the order. The
    1986 Am2968A sheet (Rev. C) is no help: its block diagram clocks all
-   three counters from RASI with no carry drawn between them.
+   three counters from RASI with no carry drawn between them. Neither is
+   the 1990 Rev. D. The successor Am29C668 (1990 Dynamic Memory Design Data
+   Book, p. 6-241) chains them row → column → bank, as the replica does.
 
 ## Am2906 / Am2907 (and the Am2916A / Am2917A, which share their parity)
 

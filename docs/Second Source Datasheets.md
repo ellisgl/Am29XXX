@@ -69,3 +69,23 @@ No Soviet copies were found of the Am29203, Am29300 family (29323-29338),
 Am29114, Am29501, Am29516/517, Am29520, Am29540, Am2968 or Am29C660. Full
 Soviet data sheets (TU documents) and handbooks such as Mursaev's
 "Mikroprotsessornye komplekty povyshennogo bystrodeystviya" weren't found online.
+
+## Retro computing forums (checked 2026-12-15)
+
+Searched VCFed, classiccmp/cctalk, EEVblog, anycpu.org,
+retrocomputingforum.com, hackaday.io and zx-pk.ru (Russian, for the
+1804ИР3/1802ВР5) for the parts with open issues. No forum thread was found
+that discusses any of them in enough detail to help. The hits are part
+lists, classiccmp posts on the 29116, 29501 and 2903/29203 at the overview
+level (the 29501 as a byte slice meant to pair with the 29516/7), and
+hackaday.io bit-slice builds
+using the Am2900 parts (2901/2909/2910), not the later ones.
+
+One lead came out of the searches:
+AMD's *1990 Dynamic Memory Design Data Book/Handbook*
+(http://bitsavers.org/components/amd/_dataBooks/1990_AMD_Dynamic_Memory_Design_Handbook_and_Data_Book.pdf).
+Its Am2968A sheet (Rev. D) is no more specific about the refresh counters
+than the 1986 one, but its Am29C668 sheet (p. 6-241) says the row counter
+feeds the column counter's low bit and the column counter feeds the bank
+counter's. That is the order the Am2968 replica uses (#78, comment only:
+it is the successor's sheet, not the Am2968's).
