@@ -19,6 +19,7 @@ Used to settle open issues:
 * http://bitsavers.trailing-edge.com/components/idt/_dataBooks/1992_IDT_High_Performance_Logic_Data_Book.pdf - the same IDT parts.
 * The AMD sheets' own block diagrams settled the Am2906/2907/2916A/2917A parity (#79, #80).
 * http://bitsavers.trailing-edge.com/components/amd/bitslice/1986_Am29500_Family_Handbook_Array_Processing_and_Digital_Signal_Processing.pdf - its FFT board microcode and "One-chip FFT sequencer" article settled the Am29540 shading address (#73, replica changed) and the Am29501 R/S operand sources (#69); support for the Am29501 borrow sense (#70).
+* http://bitsavers.trailing-edge.com/components/amd/Am29000/1990_AMD_29K_Family_Data_Book.pdf - the Am29027 arithmetic accelerator (pp. 1-111..1-183) is the 29K version of the Am29C327 ALU (same opcodes and flag table; its Appendix C still says "Am29C327"). Settled the Am29327 shift encoding (#48, replica changed); support for #47, #53, #55, #58, #59, #61. Lead found via a GitHub search (below).
 * http://bitsavers.trailing-edge.com/components/amd/bitslice/_dataSheets/1987_29114.pdf - December 1987 Rev C Am29114 sheet with switching characteristics: RESET turns the D bus off (replica changed), support for CASOUT1 (#66). Copied to Am29114/docs.
 * http://bitsavers.trailing-edge.com/components/amd/bitslice/1988_AMD_Am29300_Demonstration_System_Application_Note.pdf - Am29331 interrupt cycle (#28); Am29325 flags follow F's transparent/clocked mode (#38); a reset/CIN remark (#30).
 
@@ -33,3 +34,9 @@ Nothing for the open issues:
 * Already the project's sources, nothing more: AMD 1985 Am29300 Family Handbook, 1987 Am29332 Instruction Manual, 1988 Am29C300/29300 Data Book.
 
 Second sources still worth finding: TRW MPY016K (Am29516 FT), and any equivalents of the Am29323, Am29325, Am29327, Am29331/332/334/337/338, Am29114, Am29501 or Am29540.
+
+GitHub search (2026-12-15): code and repository searches for every open part
+found no projects that use the real chips (no schematics, microcode or
+emulators). The one hit, hevangel/ai_hw_engineer (design/amd_am29xxx), is
+another set of models written from the same data books, so it can't settle
+anything itself; its Am29C327 notes pointed to the Am29027 above.

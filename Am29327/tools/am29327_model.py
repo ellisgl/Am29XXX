@@ -582,18 +582,22 @@ def int_alu(op, ins, ops, mode):
     elif op in (16, 17, 18):
         a, c = wrap(P, n), wrap(T, n)
         res = [a | c, a & c, a ^ c][op - 16]
-    elif op in (19, 20):                           # SHIFT P LOGICAL / ARITHMETIC Q PLACES
+    elif op in (19, 20, 21):
+        # SHIFT P LOGICAL / ARITHMETIC Q PLACES, FUNNEL SHIFT PT Q PLACES. The
+        # length is the two's complement number in the LSBs of Q (-64..63
+        # double, -32..31 single); positive shifts right, negative left
+        # (Am29027 data sheet, the 29K version of this ALU).
+        k = 7 if n == 64 else 6
+        L = sx(Q & ((1 << k) - 1), k)
         a = wrap(P, n)
-        if Q >= 0:
-            sh = min(Q, n)
-            res = wrap(a << sh, n)
-            V = int(op == 20 and sx(a, n) * (1 << sh) != sx(res, n))
+        if op == 21:                               # P-T-P, result field on T
+            x = (a << 2 * n) | (wrap(T, n) << n) | a
+            res = wrap(x >> (n + L), n)
+        elif L >= 0:
+            res = a >> L if op == 19 else wrap(sx(a, n) >> L, n)
         else:
-            sh = min(-Q, n)
-            res = a >> sh if op == 19 else wrap(sx(a, n) >> sh, n)
-    elif op == 21:                                 # FUNNEL SHIFT PT Q PLACES
-        cat = (wrap(P, n) << n) | wrap(T, n)
-        res = wrap((cat << min(Q, 2 * n)) >> n, n) if Q >= 0 else wrap(cat >> min(-Q, 2 * n), n)
+            res = wrap(a << -L, n)
+            V = int(op == 20 and sx(a, n) * (1 << -L) != sx(res, n))
     else:
         return 0, 0
     b[6] = (res >> (n - 1)) & 1
@@ -1075,6 +1079,9 @@ def selftest():
     expect('overflow', fp(2, f64(2.0 ** 1000), f64(2.0 ** 50)), (0x7FF0000000000000, 0b0010100))
     expect('saturate', fp(2, f64(2.0 ** 1000), f64(2.0 ** 50), mode=M(M4=1))[0], 0x7FEFFFFFFFFFFFFF)
     expect('trap V', fp(2, f64(2.0 ** 1000), f64(2.0 ** 50), mode=M(M6=1))[0], f64(2.0 ** (1050 - 1536)))
+    # Am29027 Appendix C: trapped double-to-single overflow, round to nearest
+    expect('trap D->S (Am29027 App. C)', fp(0, 0x52B123456789ABCD, sdf=1, mode=M(M6=1)),
+           (0x75891A2B, 0b0010100))
     # NANs, invalid operations, infinities
     inf = 0x7FF0000000000000
     expect('inf-inf', fp(1, inf, T=inf, st=1), (0x7FF8000000000000, 0b0000011))
@@ -1111,10 +1118,14 @@ def selftest():
     expect('int ovf', I(1, (1 << 63) - 1, T=1)[1] & 0b0000100, 0b0000100)
     expect('int mul', I(2, -3, 5, mode=M(M11=1))[0], wrap(-15, 64))
     expect('int mul hi', I(2, 1 << 62, 8, mode=M(M13=1))[0], 2)
-    expect('shl', I(19, 1, 4)[0], 16)
-    expect('shr', I(19, -16, -2)[0], wrap(-16, 64) >> 2)
-    expect('sar', I(20, -16, -2)[0], wrap(-4, 64))
-    expect('funnel', I(21, 1, 4, T=1 << 63)[0], 0x18)
+    expect('shl', I(19, 1, -4)[0], 16)
+    expect('shr', I(19, -16, 2)[0], wrap(-16, 64) >> 2)
+    expect('sar', I(20, -16, 2)[0], wrap(-4, 64))
+    expect('shift length from Q LSBs', I(19, 1, 0x80 - 4)[0], 16)
+    expect('shl 64', I(19, 1, -64)[0], 0)
+    expect('funnel right', I(21, 0x18, 4, T=1 << 4)[0], (0x8 << 60) | 1)
+    expect('funnel left', I(21, 1 << 63, -4, T=1)[0], 0x18)
+    expect('funnel -64', I(21, 5, -64, T=7)[0], 5)
     expect('int->fp', I(6, 0, T=-3)[0], f64(-3.0))
     expect('int cmp', I(3, 3, T=3, st=1)[1] & 0x3F, 0b100001)
     print('selftest: %d errors' % errors)

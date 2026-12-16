@@ -7,6 +7,13 @@ multiplexer codes, instruction words, flags) and Appendices A-B (formats,
 rounding). The sheet leaves many points open; the readings taken are below
 and listed in `docs/open-issues.md`.
 
+Second reference: the **Am29027** data sheet (1990 AMD 29K Family Data Book,
+pp. 1-111..1-183, bitsavers `components/amd/Am29000/`). The Am29027 is
+the 29K-bus version of this ALU: the same base operation codes, the same
+flag table (its Table 11 matches Table 6 row for row), and its Appendix C
+still names the "Am29C327". It spells out several things this sheet leaves
+open; where it is used below it is named.
+
 ## Files
 
 The blocks follow Figure 1. The ALU follows Figures 2-3 (multiply, add,
@@ -74,25 +81,41 @@ FLAG1}. `SDR`, `SDS`, `SDF` are S/DR, S/DS, S/DF (HIGH: single precision).
     saturating; underflow gives 0 with U and X.
   - IBM: hexadecimal normalization; overflow wraps the exponent (V) unless
     saturating; underflow gives true zero unless M9 (exponent wrapped);
-    an exact zero sum keeps the larger exponent with M8.
+    an exact zero sum keeps the larger exponent with M8. The Am29027 lists
+    the "certain operations": its BS (= M8) applies to F' = P' + T' and
+    COMPARE; its BU (= M9) to F' = P' + T', P' x Q', COMPARE, (P' x Q') + T',
+    the two format conversions and scale to floating-point. The replica
+    still applies M9 to every IBM result; the only other operations that
+    can underflow are MOVE-like ones (P, max/min, round to integral) on an
+    unnormalized IBM input, and the Am29027 reports no U for them.
   - NAN or reserved inputs: the first of P, Q, T the operation uses is
     passed (NAN made quiet, precision converted), with R; I if any is a
     signalling NAN. Invalid operations give the default quiet NAN with I
     and R. Projective mode (M5 LOW) makes inf + inf invalid.
   - Reciprocal seed: 0.75 x 2^-e for |P| in [2^e, 2^(e+1)), within 1/3 of
     1/P, so Newton-Raphson needs the data book's 5 (SP) or 6 (DP)
-    iterations.
+    iterations. The Am29027 says only that the seed "comprises an accurate
+    sign, a fully-accurate exponent and a mantissa that is accurate to only
+    one place".
   - Round to integral rounds to an integer by RM, then to the output
     precision.
-- **Integer operations.** Shifts by Q: positive left, negative right,
-  counts clamped to the width (funnel: twice the width; the upper half of
-  (P:T) shifted left, the lower half shifted right). Multiply: M11 signed,
+- **Integer operations.** Shifts, from the Am29027: "A two's-complement
+  shift length in the range -64 to +63 (double-precision) or -32 to +31
+  (single-precision) is extracted from the LSBs of the operand Q. The
+  operand P is logically right-shifted by the number of places specified
+  by the shift length. A negative shift length therefore produces a
+  left-shift." Arithmetic right shifts replicate the MSB; left shifts fill
+  with 0s (V for the arithmetic shift when the value changes). The funnel
+  shift forms "the arrangement P-T-P, with the 32-bit or 64-bit result
+  field initially aligned with the T-operand", shifted right the same way. Multiply: M11 signed,
   M12 shifts the product left one, M13 takes the rounded (RM) upper half;
   V when the result does not fit. Add carry C is the carry out of the n-bit
   sum of the (complemented) terms.
 - **Sign changes and flags** follow Tables 2-1 to 2-4 and Table 6; the
   output sign change leaves reserved operands and non-IEEE zeros alone.
-  W (max/min) is set when T's side is chosen.
+  W (max/min) is set when T's side is chosen; the Am29027 confirms "A logic
+  High indicates that operand T is reported as the result, a logic Low
+  operand P".
 - **Pipelining.** Register AB holds a pipelined multiply-accumulate after
   its multiply; it adds T from the next cycle (with its own TSEL), as in
   Figure 2. Register BC holds every other result before rounding (and the
@@ -133,5 +156,5 @@ FLAG1}. `SDR`, `SDS`, `SDF` are S/DR, S/DS, S/DF (HIGH: single precision).
   they are never read, so it is equivalent. Two others first survived; the
   generator now adds integer-limit operands (-2^31) and IBM zeros with
   exponents (M8), and they are caught.
-- **Synthesis** (ECP5, yosys, about 5 minutes): 29090 LUT4, 1542 CCU2C,
-  6664 PFUMX, 2459 L6MUX21, 19 MULT18X18D, 1684 FF, no latches.
+- **Synthesis** (ECP5, yosys, about 5 minutes): 30090 LUT4, 1424 CCU2C,
+  7292 PFUMX, 3057 L6MUX21, 19 MULT18X18D, 1684 FF, no latches.

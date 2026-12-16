@@ -192,14 +192,28 @@ reading below is in the model and the RTL; see
 
 1. **Reciprocal seed.** No algorithm or accuracy is given, only the
    Newton-Raphson iteration counts (5 SP, 6 DP). Read as 0.75 x 2^-e,
-   which those counts make converge.
+   which those counts make converge. The Am29027 (the 29K version of this
+   ALU, 1990 29K Family Data Book) adds only that the seed "comprises an
+   accurate sign, a fully-accurate exponent and a mantissa that is accurate
+   to only one place". (GitHub #46)
 2. **NAN results.** The invalid-result NAN and NAN propagation are not
    given. Read as the default quiet NAN (7FC00000 / 7FF8000000000000) and
    the first NAN of P, Q, T made quiet. Signalling NANs are read with the
-   fraction MSB LOW (the Am29325 used the opposite).
+   fraction MSB LOW (the Am29325 used the opposite). The Am29027's Appendix A
+   confirms the polarity: "A signaling NaN has the MSB of its fraction set
+   to 0 ... A quiet NaN has the MSB of its fraction set to 1." The default
+   NAN and propagation are still not given. (GitHub #47)
 3. **Shifts.** Neither the shift direction encoding in Q nor the half the
    funnel shift returns is given. Read as: Q positive shifts left,
-   negative right, clamped to the width.
+   negative right, clamped to the width. **Resolved (replica changed):** the
+   Am29027 data sheet gives the same opcodes (10011, 10100, 10101) with:
+   "A two's-complement shift length in the range -64 to +63
+   (double-precision) or -32 to +31 (single-precision) is extracted from
+   the LSBs of the operand Q. The operand P is logically right-shifted by
+   the number of places specified by the shift length. A negative shift
+   length therefore produces a left-shift." The funnel shift forms "the
+   arrangement P-T-P, with the 32-bit or 64-bit result field initially
+   aligned with the T-operand". The replica now does this. (GitHub #48)
 4. **Integer multiply MSBs.** Whether the upper half is rounded (by RM) or
    truncated, and when V is set, is not given. Read as rounded, V when the
    result doesn't fit the signed/unsigned width.
@@ -213,13 +227,19 @@ reading below is in the model and the RTL; see
    instruction.
 8. **SLAVE polarity.** The pin description says LOW is slave mode; the
    Master/Slave section says LOW selects the master. The pin description is
-   used.
+   used. The Am29027 sheet: "A logic Low selects Slave mode; in this mode all
+   outputs except MSERR assume a high-impedance state". (GitHub #53)
 9. **MSERR.** The comparison timing and which outputs are compared when
    disabled are not given. Read as combinational, for each group whose
    OEF/OES is LOW.
 10. **IBM masks.** "Certain operations" for M8 and M9 is not defined. M8 is
     read as applying to exact-zero sums; M9 to every IBM result. IBM
-    overflow without saturation is read as wrapping the exponent.
+    overflow without saturation is read as wrapping the exponent. The
+    Am29027 lists them: BS (= M8) for F' = P' + T' and COMPARE P, T; BU
+    (= M9) for F' = P' + T', F' = P' x Q', COMPARE, F' = (P' x Q') + T',
+    the two format conversions and scale T to floating-point. The M8 reading
+    matches. M9 differs only for MOVE-like operations on an unnormalized
+    IBM input; the replica is unchanged. (GitHub #55)
 11. **Operand placement.** Where a single-precision operand sits in the
     64-bit registers, and where a single-precision result goes in F, is not
     given. Read as the MSW, and both halves of F.
@@ -227,12 +247,18 @@ reading below is in the model and the RTL; see
     edge depending on the input mode. Built as two pairs, so changing the
     input mode between the two halves of a load is not faithful.
 13. **Trap wrap range.** If the wrapped exponent still doesn't fit (mixed
-    precisions), the field is masked.
+    precisions), the field is masked. The Am29027's Appendix C example
+    (52B123456789ABCD to single with traps, round to nearest, gives
+    75891A2B with V and X) is now in the selftest and passes; it doesn't
+    reach the masking case. (GitHub #58)
 14. **Undefined opcodes and RM 11x** are read as a zero result with no
-    flags, and rounding toward zero.
+    flags, and rounding toward zero. The Am29027 calls RMS 11X an "Illegal
+    value", so there is no defined behaviour to match. (GitHub #59)
 15. **Round to integral** of a double operand into a single result is read
     as rounding twice (to an integer, then to the precision).
-16. **Max/min flags.** W is read as "T's side chosen"; the rounding flags
+16. **Max/min flags.** W is read as "T's side chosen"; the Am29027 confirms
+    "A logic High indicates that operand T is reported as the result, a
+    logic Low operand P"; the rounding flags
     of a precision change are not reported (Table 6 has no column for
     them).
 

@@ -263,7 +263,6 @@ def int_unit(p):
     sq1, sq0 = c.bits(sq, 2, [(1, 1), (0, 0)])
     P63, P31, P32, Pw = c.bits('P', 64, [(63, 63), (31, 31), (0, 31), (0, 63)])
     T63, T32 = c.bits('T', 64, [(63, 63), (0, 31)])
-    Q63 = c.bits('Q', 64, [(63, 63)])[0]
     dec = {i: cmpk(c, op, 5, 'eq', i) for i in (0, 1, 2, 3, 4, 5, 20)}
 
     def sx68(n, s):
@@ -327,17 +326,20 @@ def int_unit(p):
     ovf2 = c.mux('M11', [ovf_u, ovf_s])
     mq64 = W.net(c, W.sl(c, mq, 0, 63))
     res2 = c.mux('pneg', [mq64, add(c, k(0, 64), mq64, 64, sub=True)], width=64)
-    # ops 19, 20: shifts; 21: funnel shift
-    qmag = c.mux(Q63, ['Q', add(c, k(0, 64), 'Q', 64, sub=True)], width=64)
-    lim = c.mux('dbl', [k(32, 64), k(64, 64)], width=64)
-    sh = c.mux(cmpn(c, qmag, lim, 64, 'gt'), [c.bits(qmag, 64, [(0, 6)])[0],
-                                              c.bits(lim, 64, [(0, 6)])[0]], width=7)
+    # ops 19, 20: shifts; 21: funnel shift. The length is the two's complement
+    # number in Q's LSBs (7 bits double, 6 single); positive shifts right,
+    # negative left (Am29027 data sheet).
+    q60, q50, q6, q5 = c.bits('Q', 64, [(0, 6), (0, 5), (6, 6), (5, 5)])
+    len7 = c.mux('dbl', [c.join([q50, q5], [6, 1]), q60], width=7)
+    neg = c.bits(len7, 7, [(6, 6)])[0]
+    rsh6, rsh5 = c.bits(len7, 7, [(0, 5), (0, 4)])
+    sh = add(c, k(0, 7), len7, 7, sub=True)        # left distance, 1..64
     sh6, sh5, sh60, sh40 = c.bits(sh, 7, [(6, 6), (5, 5), (0, 5), (0, 4)])
     av = c.mux('dbl', [ext(c, P32, 32, 64), 'P'], width=64)
     left = c.mux(sh6, [shift(c, av, sh60, 64, 'll'), k(0, 64)], width=64)
-    r19 = c.mux(sh6, [shift(c, av, sh60, 64, 'lr'), k(0, 64)], width=64)
-    ar64 = shift(c, 'P', c.mux(sh6, [sh60, k(63, 6)], width=6), 64, 'ar')
-    ar32 = ext(c, shift(c, P32, c.mux(sh5, [sh40, k(31, 5)], width=5), 32, 'ar'), 32, 64)
+    r19 = shift(c, av, rsh6, 64, 'lr')
+    ar64 = shift(c, 'P', rsh6, 64, 'ar')
+    ar32 = ext(c, shift(c, P32, rsh5, 32, 'ar'), 32, 64)
     r20 = c.mux('dbl', [ar32, ar64], width=64)
     u64 = shift(c, 'P', c.NOT(sh60, width=6), 64, 'ar')
     u32 = shift(c, P32, c.NOT(sh40, width=5), 32, 'ar')
@@ -345,21 +347,16 @@ def int_unit(p):
                        nz(c, Pw, 64)])
     ov32 = c.mux(sh5, [c.NOR(cmpk(c, u32, 32, 'eq', 0), cmpk(c, u32, 32, 'eq', -1)),
                        nz(c, P32, 32)])
-    vf20 = c.AND(c.NOT(Q63), c.mux('dbl', [ov32, ov64]))
-    res19 = c.mux(Q63, [left, r19], width=64)
-    res20 = c.mux(Q63, [left, r20], width=64)
-    limf = c.mux('dbl', [k(64, 64), k(128, 64)], width=64)
-    fsh = c.mux(cmpn(c, qmag, limf, 64, 'gt'), [c.bits(qmag, 64, [(0, 7)])[0],
-                                                c.bits(limf, 64, [(0, 7)])[0]], width=8)
-    cat = W.mux(c, 'dbl', [W.cat(W.of(T32, 32), W.of(P32, 32), W.zero(c, 64)),
-                           W.cat(W.of('T', 64), W.of('P', 64))])
-    fl_ = W.shl(c, cat, fsh, 8)
-    fr_ = W.shr(c, cat, fsh, 8)
-    l21 = c.mux('dbl', [ext(c, W.net(c, W.sl(c, fl_, 32, 63)), 32, 64),
-                        W.net(c, W.sl(c, fl_, 64, 127))], width=64)
-    r21 = c.mux('dbl', [ext(c, W.net(c, W.sl(c, fr_, 0, 31)), 32, 64),
-                        W.net(c, W.sl(c, fr_, 0, 63))], width=64)
-    res21 = c.mux(Q63, [l21, r21], width=64)
+    vf20 = c.AND(neg, c.mux('dbl', [ov32, ov64]))
+    res19 = c.mux(neg, [r19, left], width=64)
+    res20 = c.mux(neg, [r20, left], width=64)
+    # funnel: P-T-P shifted right by n + length, low n bits
+    trip = W.mux(c, 'dbl', [W.cat(W.of(P32, 32), W.of(T32, 32), W.of(P32, 32), W.zero(c, 96)),
+                            W.cat(W.of('P', 64), W.of('T', 64), W.of('P', 64))])
+    fsh = add(c, c.mux('dbl', [k(32, 8), k(64, 8)], width=8), c.join([len7, neg], [7, 1]), 8)
+    fr_ = W.shr(c, trip, fsh, 8)
+    res21 = c.mux('dbl', [ext(c, W.net(c, W.sl(c, fr_, 0, 31)), 32, 64),
+                          W.net(c, W.sl(c, fr_, 0, 63))], width=64)
     vlo = W.net(c, W.sl(c, v, 0, 63))
     z64 = k(0, 64)
     cands = [vlo, vlo, res2, vlo, vlo, vlo] + [z64] * 10 + \

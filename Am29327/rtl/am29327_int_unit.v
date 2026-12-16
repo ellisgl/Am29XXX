@@ -8,7 +8,9 @@ module am29327_int_unit (
     input  wire [2:0]   rm,
     input  wire         dbl,          // 64-bit result
     input  wire         M11, M12, M13,
-    input  wire [63:0]  P, Q, T,      // sign-extended operand values
+    /* verilator lint_off UNUSEDSIGNAL */
+    input  wire [63:0]  P, Q, T,      // sign-extended operand values (Q: only the shift length bits)
+    /* verilator lint_on UNUSEDSIGNAL */
     input  wire [127:0] prod,         // |P| x |Q| (or the unsigned product)
     input  wire         pneg,         // the product is negative
     output reg  [63:0]  w,            // result word (32-bit results in both halves)
@@ -36,7 +38,7 @@ module am29327_int_unit (
     wire [4:0] op = I[4:0];
     wire [1:0] sp = I[13:12], sq = I[11:10], st = I[9:8], sf = I[7:6];
 
-    reg signed [67:0]  pv, qv, tv, v;
+    reg signed [67:0]  pv, tv, v;
     /* verilator lint_off UNUSEDSIGNAL */
     reg signed [67:0]  ref_;         // only its sign is used
     reg [64:0]         csum;         // only the carry is used
@@ -49,13 +51,11 @@ module am29327_int_unit (
     reg [128:0]        mq;
     reg [6:0]          sh;
     reg [7:0]          fsh;
-    reg [127:0]        cat;
+    reg signed [7:0]   len;
     reg signed [130:0] wide;
-    reg signed [67:0]  qn;
 
     always @* begin
         pv = {{4{P[63]}}, P};
-        qv = {{4{Q[63]}}, Q};
         tv = {{4{T[63]}}, T};
         vf = 1'b0;  cf = 1'b0;  takep = 1'b0;
         res = 64'd0;
@@ -64,8 +64,9 @@ module am29327_int_unit (
         a = 64'd0;  c = 64'd0;  an = 64'd0;  cn = 64'd0;  ca = 1'b0;  cc = 1'b0;  csum = 65'd0;
         mag = 129'd0;  rest = 129'd0;  mq = 129'd0;  up = 1'b0;  g = 1'b0;  sticky = 1'b0;  ovf = 1'b0;
         pa = 68'sd0;  ta = 68'sd0;
-        sh = 7'd0;  fsh = 8'd0;  cat = 128'd0;  fun = 256'd0;  wide = 131'sd0;  qn = 68'sd0;  ref_ = 68'sd0;
+        sh = 7'd0;  fsh = 8'd0;  fun = 256'd0;  wide = 131'sd0;  ref_ = 68'sd0;
         isd = dbl;
+        len = isd ? {Q[6], Q[6:0]} : {{2{Q[5]}}, Q[5:0]};
         case (op)
         5'd0: begin
             v = chs(pv, sp);
@@ -143,39 +144,34 @@ module am29327_int_unit (
         5'd16: res = P | T;
         5'd17: res = P & T;
         5'd18: res = P ^ T;
+        // Shifts: the length is the two's complement number in the LSBs of Q
+        // (-64..63 double, -32..31 single); positive shifts right, negative
+        // left (Am29027 data sheet, the 29K version of this ALU).
         5'd19, 5'd20: begin
-            a  = isd ? P : {32'd0, P[31:0]};
-            qn = -qv;
-            if (!qv[67]) begin
-                sh  = (qv > (isd ? 68'sd64 : 68'sd32)) ? (isd ? 7'd64 : 7'd32) : qv[6:0];
-                res = a << sh;
-                if (!isd)
-                    res = {32'd0, res[31:0]};
-                wide = isd ? $signed({{67{P[63]}}, P}) <<< sh : $signed({{99{P[31]}}, P[31:0]}) <<< sh;
-                if (op == 5'd20)
-                    vf = isd ? (wide != $signed({{67{res[63]}}, res})) : (wide != $signed({{99{res[31]}}, res[31:0]}));
-            end else begin
-                sh = (qn > (isd ? 68'sd64 : 68'sd32)) ? (isd ? 7'd64 : 7'd32) : qn[6:0];
+            a = isd ? P : {32'd0, P[31:0]};
+            if (!len[7]) begin
+                sh = len[6:0];
                 if (op == 5'd19)
                     res = a >> sh;
                 else if (isd)
                     res = $signed(P) >>> sh;
                 else
                     res = {32'd0, 32'($signed(P[31:0]) >>> sh)};
+            end else begin
+                sh  = 7'(-len);
+                res = a << sh;
+                if (!isd)
+                    res = {32'd0, res[31:0]};
+                wide = isd ? $signed({{67{P[63]}}, P}) <<< sh : $signed({{99{P[31]}}, P[31:0]}) <<< sh;
+                if (op == 5'd20)
+                    vf = isd ? (wide != $signed({{67{res[63]}}, res})) : (wide != $signed({{99{res[31]}}, res[31:0]}));
             end
         end
-        5'd21: begin
-            cat = isd ? {P, T} : {64'd0, P[31:0], T[31:0]};
-            qn  = -qv;
-            if (!qv[67]) begin
-                fsh = (qv > (isd ? 68'sd128 : 68'sd64)) ? (isd ? 8'd128 : 8'd64) : qv[7:0];
-                fun = {128'd0, cat} << fsh;
-                res = isd ? fun[127:64] : {32'd0, fun[63:32]};
-            end else begin
-                fsh = (qn > (isd ? 68'sd128 : 68'sd64)) ? (isd ? 8'd128 : 8'd64) : qn[7:0];
-                fun = {128'd0, cat} >> fsh;
-                res = isd ? fun[63:0] : {32'd0, fun[31:0]};
-            end
+        5'd21: begin                   // P-T-P, the result field starting on T
+            fun = isd ? {64'd0, P, T, P} : {160'd0, P[31:0], T[31:0], P[31:0]};
+            fsh = (isd ? 8'd64 : 8'd32) + 8'(len);
+            fun = fun >> fsh;
+            res = isd ? fun[63:0] : {32'd0, fun[31:0]};
         end
         default: res = 64'd0;
         endcase

@@ -267,37 +267,27 @@ public class Am29327 extends Chip {
       case 16 -> res = p | t;
       case 17 -> res = p & t;
       case 18 -> res = p ^ t;
+      // shifts: the length is the two's complement number in Q's LSBs (7 bits
+      // double, 6 single); positive shifts right, negative left (Am29027)
       case 19, 20 -> {
         long a = isd ? p : p & 0xFFFFFFFFL;
-        int lim = isd ? 64 : 32;
-        if (q >= 0) {
-          int sh = q > lim ? lim : (int) (q & 127);
+        int len = isd ? (int) (q << 57 >> 57) : (int) (q << 58 >> 58);
+        if (len < 0) {
+          int sh = -len;
           res = shl(a, sh);
           if (!isd) res &= 0xFFFFFFFFL;
           BigInteger wide = BigInteger.valueOf(isd ? p : (int) p).shiftLeft(sh);
           if (op == 20)
             vf = !wide.equals(BigInteger.valueOf(isd ? res : (int) res));
-        } else {
-          long qn = -q;
-          int sh = qn > lim || qn < 0 ? lim : (int) (qn & 127);
-          if (op == 19) res = shr(a, sh);
-          else if (isd) res = sh >= 64 ? p >> 63 : p >> sh;
-          else res = (sh >= 32 ? (int) p >> 31 : (int) p >> sh) & 0xFFFFFFFFL;
-        }
+        } else if (op == 19) res = shr(a, len);
+        else if (isd) res = p >> len;
+        else res = ((int) p >> len) & 0xFFFFFFFFL;
       }
       case 21 -> {
-        BigInteger cat = isd ? of(p, t) : u((p & 0xFFFFFFFFL) << 32 | t & 0xFFFFFFFFL);
-        int lim = isd ? 128 : 64;
-        if (q >= 0) {
-          int fsh = q > lim ? lim : (int) (q & 255);
-          BigInteger fun = cat.shiftLeft(fsh);
-          res = isd ? fun.shiftRight(64).longValue() : fun.shiftRight(32).longValue() & 0xFFFFFFFFL;
-        } else {
-          long qn = -q;
-          int fsh = qn > lim || qn < 0 ? lim : (int) (qn & 255);
-          BigInteger fun = cat.shiftRight(fsh);
-          res = isd ? fun.longValue() : fun.longValue() & 0xFFFFFFFFL;
-        }
+        int len = isd ? (int) (q << 57 >> 57) : (int) (q << 58 >> 58), n = isd ? 64 : 32;
+        BigInteger pw = u(isd ? p : p & 0xFFFFFFFFL), tw = u(isd ? t : t & 0xFFFFFFFFL);
+        BigInteger trip = pw.shiftLeft(2 * n).or(tw.shiftLeft(n)).or(pw);
+        res = trip.shiftRight(n + len).and(mask(n)).longValue();
       }
       default -> res = 0;
     }
