@@ -49,3 +49,23 @@ Looked for die photos of the parts with open issues:
 * Zeptobars, chipdb.org: Soviet 1804-series copies of the Am2901/Am2903 only.
 
 None of the open questions can be answered from a die photo found so far. That would need high-magnification, stitched (ideally delayered) images of the specific part.
+
+## Soviet copies (checked 2026-12-15)
+
+Equivalence tables (https://www.ecworld.ru/support/ssf/K1804.htm,
+https://www.rlocman.ru/comp/koz/adv/advh2.htm) list Soviet copies only for the
+Am2900 family (K1804 series) and some multipliers (K1802 series). The ones
+touching parts with open issues:
+* 1804ИР3 = Am2950 (#81). Descriptions found online (student design reports)
+  only restate AMD's text: RFLA "positive edge" clears FLA, writing sets it.
+  Nothing on a clear and a set in the same step.
+* 1802ВР5 = TRW MPY016HJ (the Am29516's TRW equivalent, #68). Pin lists call
+  pin 65 the "product register transparency control" (CORGP, the FT pin);
+  no description of whether the registers still load.
+* Others in the series (1804ВА3 = Am2916, 1804ВМ1 = Am29116, 1804ИР4 =
+  Am29705, 1804ВЖ1-3 = Am2960/61/62, 1804ВТ1-3 = Am2964/65/66) have no open
+  issues.
+No Soviet copies were found of the Am29203, Am29300 family (29323-29338),
+Am29114, Am29501, Am29516/517, Am29520, Am29540, Am2968 or Am29C660. Full
+Soviet data sheets (TU documents) and handbooks such as Mursaev's
+"Mikroprotsessornye komplekty povyshennogo bystrodeystviya" weren't found online.
