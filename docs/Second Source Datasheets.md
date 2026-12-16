@@ -15,7 +15,7 @@ https://bitsavers.trailing-edge.com/components/signetics/_dataBooks/1991_Signeti
 Used to settle open issues:
 * Cypress 1988 CMOS Data Book: CY7C516/CY7C517 (Am29516/Am29517 rounding, #67).
 * Cypress 1995 High-Performance Data Book: CY29FCT52T (Am2952, #82) and CY29FCT520T (Am29520, #77).
-* http://bitsavers.trailing-edge.com/components/idt/_dataBooks/1990_IDT_Logic_Data_Book.pdf - IDT49C460 (pin-for-pin Am29C660 equivalent, #21, #23, #25); IDT7216/IDT7217 (Am29516/Am29517, same FT wording as AMD); IDT29FCT52/520/521; IDT39C60 (Am2960).
+* http://bitsavers.trailing-edge.com/components/idt/_dataBooks/1990_IDT_Logic_Data_Book.pdf - IDT49C460 (pin-for-pin Am29C660 equivalent, #21, #23, #25); IDT7216/IDT7217 (Am29516/Am29517, same FT wording as AMD; output registers are "positive edge-triggered D-type" flip-flops); application note AN-32 (FIR filters with the IDT7216, FT held HIGH throughout, so nothing on changing FT, #68); IDT29FCT52/520/521; IDT39C60 (Am2960).
 * http://bitsavers.trailing-edge.com/components/idt/_dataBooks/1992_IDT_High_Performance_Logic_Data_Book.pdf - the same IDT parts.
 * The AMD sheets' own block diagrams settled the Am2906/2907/2916A/2917A parity (#79, #80).
 * http://bitsavers.trailing-edge.com/components/amd/bitslice/1986_Am29500_Family_Handbook_Array_Processing_and_Digital_Signal_Processing.pdf - its FFT board microcode and "One-chip FFT sequencer" article settled the Am29540 shading address (#73, replica changed) and the Am29501 R/S operand sources (#69); support for the Am29501 borrow sense (#70).

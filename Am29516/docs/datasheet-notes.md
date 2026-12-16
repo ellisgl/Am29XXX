@@ -33,6 +33,16 @@ registers), so there is no `_CLK` part.
   unshifted product bit 14 with FA LOW, as the replica does. Its FT text
   ("the MSP and LSP registers are made transparent") does not settle whether
   the registers still load while FT is HIGH.
+- **FT, IDT sources (still open).** The IDT7216/7217 sheet (1990 IDT Logic
+  Data Book) says "All input registers, as well as LSP and MSP output
+  registers, use the same positive edge-triggered D-type flip-flop" and
+  lists a "User-controlled option for transparent output register mode".
+  That tells us the register is a flip-flop, not a latch, but not what FT
+  does to it: a bypass after the flop and a flop forced transparent both
+  fit. IDT application note AN-32 (same book, section 7.7) builds an FIR
+  lattice filter with the IDT7216 run unclocked ("After a time delay of
+  tMUC = 30ns, the results of multiplication appear at the output pins"),
+  so FT stays HIGH throughout and the note never changes it.
 
 ## Test results
 
